@@ -2662,7 +2662,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     .filter(w => isWireInPolygon(w, polygon))
                     .map(w => w.id);
 
-                if (e.shiftKey) {
+                if (e.shiftKey || state.rightDragShift) {
                     const mergedComps = new Set([...state.selectedComponentIds, ...pickedComps]);
                     state.selectedComponentIds = Array.from(mergedComps);
                     syncSelectedWiresForComponents([...state.selectedWireIds, ...pickedWires]);
@@ -2685,6 +2685,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 updateInspector();
             }
+
+            // Auto-switch back to Pan mode once component(s)/wire(s) are selected (unless holding Shift to add more)
+            const hasSelection = state.selectedComponentIds.length > 0 || state.selectedWireIds.length > 0 || !!state.selectedWireId;
+            if (hasSelection && !e.shiftKey && !state.rightDragShift && state.activeTool === 'lasso') {
+                setActiveTool('pan');
+            }
+            state.rightDragShift = false;
         }
 
         // Finish box select (Right-Drag selection — selects intersecting components & wires)
