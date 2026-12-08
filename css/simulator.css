@@ -1180,4 +1180,354 @@ html:not(.dark) .cf-theme-switcher-sim .cf-theme-opt.active {
     color: #059669;
 }
 
+/* ============================================
+   UNIFIED SINGLE-BAR NAVIGATION & TOOL SWITCHER
+   ============================================ */
+.sim-action-bar {
+    scrollbar-width: none;
+}
+.sim-action-bar::-webkit-scrollbar {
+    height: 3px;
+}
+
+.sim-tool-group {
+    padding: 3px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid #1e293b;
+}
+.sim-tool-btn {
+    color: #94a3b8;
+    border-radius: 6px;
+}
+.sim-tool-btn:hover {
+    color: #f8fafc;
+    background: rgba(255, 255, 255, 0.06);
+}
+.sim-tool-btn.is-active {
+    background: #10b981;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+}
+
+html:not(.dark) .sim-tool-group {
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+}
+html:not(.dark) .sim-tool-btn {
+    color: #475569 !important;
+}
+html:not(.dark) .sim-tool-btn:hover:not(.is-active) {
+    background: #e2e8f0 !important;
+    color: #0f172a !important;
+}
+html:not(.dark) .sim-tool-btn.is-active {
+    background: #059669 !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(5, 150, 105, 0.28) !important;
+}
+
+.cursor-lasso {
+    cursor: crosshair !important;
+}
+
+/* ============================================
+   LIQUID GLASS FLOATING CANVAS SELECTION BAR
+   & CUSTOM RIGHT-CLICK CONTEXT MENU
+   ============================================ */
+@keyframes liquidGlassIn {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -8px) scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+    }
+}
+
+@keyframes liquidMenuIn {
+    0% {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.liquid-glass-bar {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 35;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 10px;
+    border-radius: 18px;
+    max-width: calc(100% - 28px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: linear-gradient(135deg, rgba(20, 29, 44, 0.68) 0%, rgba(15, 23, 42, 0.52) 100%);
+    backdrop-filter: blur(22px) saturate(190%);
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.42),
+        0 2px 10px rgba(16, 185, 129, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+    animation: liquidGlassIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.liquid-glass-bar.hidden {
+    display: none !important;
+}
+
+.liquid-glass-badge {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #34d399;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.32);
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+}
+
+.liquid-glass-sep {
+    width: 1px;
+    height: 20px;
+    background: rgba(255, 255, 255, 0.16);
+    margin: 0 2px;
+    flex-shrink: 0;
+}
+
+.liquid-glass-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #f1f5f9;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease, color 0.15s ease;
+}
+.liquid-glass-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(52, 211, 153, 0.5);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+.liquid-glass-btn:active {
+    transform: translateY(0);
+}
+.liquid-glass-btn.is-danger {
+    color: #fda4af;
+    background: rgba(244, 63, 94, 0.14);
+    border-color: rgba(244, 63, 94, 0.3);
+}
+.liquid-glass-btn.is-danger:hover {
+    background: rgba(244, 63, 94, 0.28);
+    border-color: rgba(251, 113, 133, 0.6);
+    color: #fff1f2;
+}
+
+.liquid-glass-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.liquid-glass-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+
+/* Liquid Glass Right-Click Context Menu */
+.liquid-glass-menu {
+    position: absolute;
+    z-index: 45;
+    min-width: 228px;
+    padding: 7px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(20, 29, 44, 0.74) 0%, rgba(13, 19, 32, 0.62) 100%);
+    backdrop-filter: blur(24px) saturate(200%);
+    -webkit-backdrop-filter: blur(24px) saturate(200%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.48),
+        0 4px 14px rgba(16, 185, 129, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    animation: liquidMenuIn 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.liquid-glass-menu.hidden {
+    display: none !important;
+}
+.liquid-glass-menu-header {
+    padding: 5px 10px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #34d399;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 4px;
+}
+.liquid-glass-menu-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: #f1f5f9;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.14s ease, color 0.14s ease;
+}
+.liquid-glass-menu-item .ctx-item-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+}
+.liquid-glass-menu-item .ctx-kbd {
+    font-size: 11px;
+    font-family: 'Fira Code', monospace;
+    color: #94a3b8;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.liquid-glass-menu-item:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+.liquid-glass-menu-item.is-danger {
+    color: #fda4af;
+}
+.liquid-glass-menu-item.is-danger:hover {
+    background: rgba(244, 63, 94, 0.24);
+    color: #fff1f2;
+}
+.liquid-glass-menu-item.is-disabled {
+    opacity: 0.42;
+    pointer-events: none;
+}
+.liquid-glass-menu-divider {
+    height: 1px;
+    margin: 5px 6px;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* --- Liquid Glass Theme in Light Mode --- */
+html:not(.dark) .liquid-glass-bar {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.68) 0%, rgba(241, 248, 246, 0.52) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+        0 14px 36px rgba(15, 23, 42, 0.12),
+        0 2px 10px rgba(16, 185, 129, 0.1),
+        0 0 0 1px rgba(15, 23, 42, 0.06),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(16, 185, 129, 0.08);
+}
+html:not(.dark) .liquid-glass-badge {
+    color: #047857;
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.34);
+}
+html:not(.dark) .liquid-glass-sep {
+    background: rgba(15, 23, 42, 0.12);
+}
+html:not(.dark) .liquid-glass-btn {
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.56);
+    border-color: rgba(15, 23, 42, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+html:not(.dark) .liquid-glass-btn:hover {
+    background: rgba(255, 255, 255, 0.88);
+    border-color: rgba(16, 185, 129, 0.45);
+    color: #047857;
+}
+html:not(.dark) .liquid-glass-btn.is-danger {
+    color: #be123c;
+    background: rgba(255, 228, 230, 0.68);
+    border-color: rgba(244, 63, 94, 0.28);
+}
+html:not(.dark) .liquid-glass-btn.is-danger:hover {
+    background: rgba(254, 205, 211, 0.88);
+    border-color: rgba(225, 29, 72, 0.48);
+    color: #9f1239;
+}
+html:not(.dark) .liquid-glass-icon-btn {
+    color: #475569;
+    background: rgba(255, 255, 255, 0.5);
+    border-color: rgba(15, 23, 42, 0.08);
+}
+html:not(.dark) .liquid-glass-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.9);
+    color: #0f172a;
+}
+
+html:not(.dark) .liquid-glass-menu {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.74) 0%, rgba(241, 248, 246, 0.58) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+        0 20px 44px rgba(15, 23, 42, 0.15),
+        0 2px 10px rgba(16, 185, 129, 0.1),
+        0 0 0 1px rgba(15, 23, 42, 0.06),
+        inset 0 1px 1px rgba(255, 255, 255, 0.96);
+}
+html:not(.dark) .liquid-glass-menu-header {
+    color: #047857;
+    border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+html:not(.dark) .liquid-glass-menu-item {
+    color: #0f172a;
+}
+html:not(.dark) .liquid-glass-menu-item .ctx-kbd {
+    color: #475569;
+    background: rgba(15, 23, 42, 0.06);
+    border-color: rgba(15, 23, 42, 0.08);
+}
+html:not(.dark) .liquid-glass-menu-item:hover {
+    background: rgba(16, 185, 129, 0.14);
+    color: #047857;
+}
+html:not(.dark) .liquid-glass-menu-item.is-danger {
+    color: #be123c;
+}
+html:not(.dark) .liquid-glass-menu-item.is-danger:hover {
+    background: rgba(244, 63, 94, 0.14);
+    color: #9f1239;
+}
+html:not(.dark) .liquid-glass-menu-divider {
+    background: rgba(15, 23, 42, 0.09);
+}
+
+
 

@@ -20,6 +20,10 @@ document.addEventListener('DOMContentLoaded', () => {
         wires: [],
         selectedComponentIds: [],
         selectedWireId: null,
+        selectedWireIds: [],
+
+        // Active canvas tool ('pan' = left-drag pans empty canvas, 'lasso' = freehand selection)
+        activeTool: 'pan',
 
         // Simulation
         isRunning: true,
@@ -35,8 +39,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Pan interaction
         isPanning: false,
+        panMoved: false,
+        panDownX: 0,
+        panDownY: 0,
         panStartX: 0,
         panStartY: 0,
+        panStartedOnEmpty: false,
 
         // Component drag interaction (total-displacement approach)
         isDraggingComponents: false,
@@ -49,10 +57,12 @@ document.addEventListener('DOMContentLoaded', () => {
         mouseWorldX: 0,
         mouseWorldY: 0,
 
-        // Box selection
+        // Box & Lasso selection
         isBoxSelecting: false,
         boxSelectStart: { x: 0, y: 0 },
         boxSelectCurrent: { x: 0, y: 0 },
+        isLassoSelecting: false,
+        lassoPoints: [],
 
         // Undo / Redo
         history: [],
@@ -109,6 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
             wires: [],
             selectedComponentIds: [],
             selectedWireId: null,
+            selectedWireIds: [],
             zoom: 1.0,
             panX: 40,
             panY: 40,
@@ -143,6 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
         tab.wires = state.wires;
         tab.selectedComponentIds = [...state.selectedComponentIds];
         tab.selectedWireId = state.selectedWireId;
+        tab.selectedWireIds = [...state.selectedWireIds];
         tab.zoom = state.zoom;
         tab.panX = state.panX;
         tab.panY = state.panY;
@@ -160,6 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
         state.wires = tab.wires;
         state.selectedComponentIds = [...tab.selectedComponentIds];
         state.selectedWireId = tab.selectedWireId;
+        state.selectedWireIds = [...(tab.selectedWireIds || [])];
         state.zoom = tab.zoom;
         state.panX = tab.panX;
         state.panY = tab.panY;
@@ -649,6 +662,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             state.selectedComponentIds = [];
             state.selectedWireId = null;
+            state.selectedWireIds = [];
 
 
 
@@ -760,6 +774,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (state.isBoxSelecting) {
             drawSelectionBox();
+        }
+
+        if (state.isLassoSelecting && state.lassoPoints.length > 1) {
+            drawLassoPath();
         }
 
         // Layer 4: Interactive Logic Gates, Inputs, Outputs, and Text Labels
@@ -889,7 +907,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const end = getPinWorldPos(tgtComp, 'input', wire.toPinIdx);
 
         const isHigh = wire.value === 1;
-        const isSelected = wire.id === state.selectedWireId;
+        const isSelected = wire.id === state.selectedWireId || state.selectedWireIds.includes(wire.id);
         const isLight = state.theme === 'light';
 
         ctx.beginPath();
@@ -959,6 +977,37 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.strokeStyle = '#10b981';
         ctx.lineWidth = 1;
         ctx.strokeRect(x, y, w, h);
+    }
+
+    function drawLassoPath() {
+        const pts = state.lassoPoints;
+        if (!pts || pts.length < 2) return;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) {
+            ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        ctx.closePath();
+
+        ctx.fillStyle = state.theme === 'light'
+            ? 'rgba(16, 185, 129, 0.14)'
+            : 'rgba(16, 185, 129, 0.16)';
+        ctx.fill();
+
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = Math.max(1.5, 2 / state.zoom);
+        ctx.setLineDash([6 / state.zoom, 4 / state.zoom]);
+        ctx.stroke();
+
+        // Start point anchor dot
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(pts[0].x, pts[0].y, Math.max(3, 4 / state.zoom), 0, Math.PI * 2);
+        ctx.fillStyle = '#10b981';
+        ctx.fill();
+        ctx.restore();
     }
 
     // ========================================
@@ -1942,24 +1991,392 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ========================================
+    // SELECTION, LASSO, WIRE SYNC & LIQUID GLASS MENUS
+    // ========================================
+    function syncSelectedWiresForComponents(extraWireIds = []) {
+        const compSet = new Set(state.selectedComponentIds);
+        const wireSet = new Set(extraWireIds.filter(Boolean));
+        if (compSet.size > 0) {
+            state.wires.forEach(w => {
+                if (compSet.has(w.fromCompId) && compSet.has(w.toCompId)) {
+                    wireSet.add(w.id);
+                }
+            });
+        }
+        state.selectedWireIds = Array.from(wireSet);
+        if (state.selectedComponentIds.length > 0) {
+            state.selectedWireId = null;
+        } else if (state.selectedWireIds.length === 1) {
+            state.selectedWireId = state.selectedWireIds[0];
+        } else {
+            state.selectedWireId = null;
+        }
+    }
+
+    function pointInPolygon(px, py, polygon) {
+        if (!polygon || polygon.length < 3) return false;
+        let inside = false;
+        for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+            const xi = polygon[i].x, yi = polygon[i].y;
+            const xj = polygon[j].x, yj = polygon[j].y;
+            const intersect = ((yi > py) !== (yj > py)) &&
+                (px < ((xj - xi) * (py - yi)) / ((yj - yi) || 1e-9) + xi);
+            if (intersect) inside = !inside;
+        }
+        return inside;
+    }
+
+    function isComponentInPolygon(comp, polygon) {
+        const cx = comp.x + comp.width / 2;
+        const cy = comp.y + comp.height / 2;
+        if (pointInPolygon(cx, cy, polygon)) return true;
+        const corners = [
+            { x: comp.x, y: comp.y },
+            { x: comp.x + comp.width, y: comp.y },
+            { x: comp.x, y: comp.y + comp.height },
+            { x: comp.x + comp.width, y: comp.y + comp.height }
+        ];
+        if (corners.some(pt => pointInPolygon(pt.x, pt.y, polygon))) return true;
+        return polygon.some(pt =>
+            pt.x >= comp.x && pt.x <= comp.x + comp.width &&
+            pt.y >= comp.y && pt.y <= comp.y + comp.height
+        );
+    }
+
+    function isWireInPolygon(wire, polygon) {
+        const srcComp = state.components.find(c => c.id === wire.fromCompId);
+        const tgtComp = state.components.find(c => c.id === wire.toCompId);
+        if (!srcComp || !tgtComp) return false;
+
+        const start = getPinWorldPos(srcComp, 'output', wire.fromPinIdx);
+        const end = getPinWorldPos(tgtComp, 'input', wire.toPinIdx);
+        const midX = start.x + (end.x - start.x) / 2;
+
+        const steps = 16;
+        for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const mt = 1 - t;
+            const px = mt * mt * mt * start.x + 3 * mt * mt * t * midX + 3 * mt * t * t * midX + t * t * t * end.x;
+            const py = mt * mt * mt * start.y + 3 * mt * mt * t * start.y + 3 * mt * t * t * end.y + t * t * t * end.y;
+            if (pointInPolygon(px, py, polygon)) return true;
+        }
+        return false;
+    }
+
+    function setActiveTool(tool) {
+        state.activeTool = tool === 'lasso' ? 'lasso' : 'pan';
+        const btnPan = document.getElementById('btn-pan-tool');
+        const btnLasso = document.getElementById('btn-lasso-tool');
+        if (btnPan) btnPan.classList.toggle('is-active', state.activeTool === 'pan');
+        if (btnLasso) btnLasso.classList.toggle('is-active', state.activeTool === 'lasso');
+
+        const ctxLassoLabel = document.getElementById('ctx-lasso-label');
+        if (ctxLassoLabel) {
+            ctxLassoLabel.textContent = state.activeTool === 'lasso'
+                ? 'Switch to Pan Tool'
+                : 'Switch to Lasso Tool';
+        }
+
+        if (!state.isPanning) {
+            canvas.classList.toggle('cursor-lasso', state.activeTool === 'lasso');
+            canvas.classList.toggle('cursor-pan', state.activeTool === 'pan');
+            canvas.classList.remove('cursor-crosshair');
+        }
+    }
+
+    function clearSelection() {
+        state.selectedComponentIds = [];
+        state.selectedWireId = null;
+        state.selectedWireIds = [];
+        hideCanvasContextMenu();
+        updateInspector();
+    }
+
+    function selectAll() {
+        if (state.components.length === 0 && state.wires.length === 0) {
+            showToast('Canvas is empty');
+            return;
+        }
+        state.selectedComponentIds = state.components.map(c => c.id);
+        state.selectedWireIds = state.wires.map(w => w.id);
+        state.selectedWireId = state.selectedComponentIds.length === 0 && state.selectedWireIds.length === 1
+            ? state.selectedWireIds[0]
+            : null;
+        hideCanvasContextMenu();
+        updateInspector();
+        const cCount = state.selectedComponentIds.length;
+        const wCount = state.selectedWireIds.length;
+        showToast(`Selected all (${cCount} component${cCount === 1 ? '' : 's'}${wCount ? ` & ${wCount} wire${wCount === 1 ? '' : 's'}` : ''})`);
+    }
+
+    function deleteSelected() {
+        let changed = false;
+        const wireIdsToDelete = new Set(state.selectedWireIds);
+        if (state.selectedWireId) wireIdsToDelete.add(state.selectedWireId);
+
+        if (state.selectedComponentIds.length > 0) {
+            const compSet = new Set(state.selectedComponentIds);
+            state.components = state.components.filter(c => !compSet.has(c.id));
+            state.wires = state.wires.filter(w =>
+                !compSet.has(w.fromCompId) &&
+                !compSet.has(w.toCompId) &&
+                !wireIdsToDelete.has(w.id)
+            );
+            state.selectedComponentIds = [];
+            state.selectedWireIds = [];
+            state.selectedWireId = null;
+            changed = true;
+            showToast('Selection Deleted');
+        } else if (wireIdsToDelete.size > 0) {
+            state.wires = state.wires.filter(w => !wireIdsToDelete.has(w.id));
+            state.selectedWireIds = [];
+            state.selectedWireId = null;
+            changed = true;
+            showToast(wireIdsToDelete.size > 1 ? `${wireIdsToDelete.size} Cables Deleted` : 'Cable Deleted');
+        }
+
+        if (changed) {
+            hideCanvasContextMenu();
+            saveHistory();
+            updateInspector();
+            updateStats();
+        }
+    }
+
+    function rotateSelected() {
+        if (state.selectedComponentIds.length === 0) return;
+        let rotated = 0;
+        state.selectedComponentIds.forEach(id => {
+            const comp = state.components.find(c => c.id === id);
+            if (comp) {
+                comp.rotation = ((comp.rotation || 0) + 90) % 360;
+                rotated++;
+            }
+        });
+        if (rotated > 0) {
+            saveHistory();
+            updateInspector();
+            showToast(rotated > 1 ? `Rotated ${rotated} components` : 'Rotated 90°');
+        }
+    }
+
+    function fitBoundsToView(targetComps) {
+        const comps = (targetComps && targetComps.length > 0) ? targetComps : state.components;
+        if (comps.length === 0) {
+            state.zoom = 1.0;
+            state.panX = 40;
+            state.panY = 40;
+            const zLbl = document.getElementById('zoom-label');
+            if (zLbl) zLbl.textContent = '100%';
+            return;
+        }
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        comps.forEach(c => {
+            minX = Math.min(minX, c.x);
+            minY = Math.min(minY, c.y);
+            maxX = Math.max(maxX, c.x + (c.width || 80));
+            maxY = Math.max(maxY, c.y + (c.height || 50));
+        });
+        const pad = 90;
+        const bw = Math.max(120, (maxX - minX) + pad * 2);
+        const bh = Math.max(100, (maxY - minY) + pad * 2);
+        const vw = Math.max(200, canvas.width || canvas.clientWidth || 800);
+        const vh = Math.max(200, canvas.height || canvas.clientHeight || 600);
+        const newZoom = Math.max(0.35, Math.min(1.35, Math.min(vw / bw, vh / bh)));
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+        state.zoom = newZoom;
+        state.panX = (vw / 2) - cx * newZoom;
+        state.panY = (vh / 2) - cy * newZoom;
+        const zLbl = document.getElementById('zoom-label');
+        if (zLbl) zLbl.textContent = `${Math.round(state.zoom * 100)}%`;
+    }
+
+    function updateCanvasSelectionMenu() {
+        const bar = document.getElementById('canvas-selection-menu');
+        if (!bar) return;
+
+        const compCount = state.selectedComponentIds.length;
+        const wireSet = new Set(state.selectedWireIds);
+        if (state.selectedWireId) wireSet.add(state.selectedWireId);
+        const wireCount = wireSet.size;
+        const hasAny = compCount > 0 || wireCount > 0;
+
+        if (!hasAny) {
+            bar.classList.add('hidden');
+            return;
+        }
+
+        const summaryEl = document.getElementById('canvas-sel-summary');
+        if (summaryEl) {
+            const parts = [];
+            if (compCount > 0) parts.push(`${compCount} ${compCount === 1 ? 'component' : 'components'}`);
+            if (wireCount > 0) parts.push(`${wireCount} ${wireCount === 1 ? 'wire' : 'wires'}`);
+            const allSelected = state.components.length > 0 && compCount === state.components.length;
+            summaryEl.textContent = allSelected && compCount > 1
+                ? `All · ${parts.join(' · ')}`
+                : parts.join(' · ');
+        }
+
+        const btnDup = document.getElementById('btn-canvas-dup');
+        const btnCopy = document.getElementById('btn-canvas-copy');
+        const btnRot = document.getElementById('btn-canvas-rotate');
+        const btnFit = document.getElementById('btn-canvas-fit');
+        const hasComps = compCount > 0;
+        if (btnDup) btnDup.classList.toggle('hidden', !hasComps);
+        if (btnCopy) btnCopy.classList.toggle('hidden', !hasComps);
+        if (btnRot) btnRot.classList.toggle('hidden', !hasComps);
+        if (btnFit) btnFit.classList.toggle('hidden', !hasComps);
+
+        bar.classList.remove('hidden');
+    }
+
+    function hideCanvasContextMenu() {
+        const menu = document.getElementById('canvas-context-menu');
+        if (menu) menu.classList.add('hidden');
+    }
+
+    function showCanvasContextMenu(clientX, clientY) {
+        const menu = document.getElementById('canvas-context-menu');
+        const viewport = document.getElementById('canvas-viewport');
+        if (!menu || !viewport) return;
+
+        const compCount = state.selectedComponentIds.length;
+        const wireSet = new Set(state.selectedWireIds);
+        if (state.selectedWireId) wireSet.add(state.selectedWireId);
+        const wireCount = wireSet.size;
+        const hasSelection = compCount > 0 || wireCount > 0;
+        const hasComps = compCount > 0;
+
+        const header = document.getElementById('ctx-header');
+        if (header) {
+            if (hasSelection) {
+                const parts = [];
+                if (compCount > 0) parts.push(`${compCount} item${compCount === 1 ? '' : 's'}`);
+                if (wireCount > 0) parts.push(`${wireCount} wire${wireCount === 1 ? '' : 's'}`);
+                header.textContent = `Selected · ${parts.join(', ')}`;
+            } else {
+                header.textContent = 'Canvas Actions';
+            }
+        }
+
+        menu.querySelectorAll('.ctx-requires-selection').forEach(el => {
+            const action = el.getAttribute('data-ctx-action');
+            if (action === 'duplicate' || action === 'copy' || action === 'rotate') {
+                el.classList.toggle('hidden', !hasComps);
+            } else {
+                el.classList.toggle('hidden', !hasSelection);
+            }
+        });
+
+        const pasteBtn = menu.querySelector('[data-ctx-action="paste"]');
+        if (pasteBtn) {
+            const hasClip = !!(clipboard && clipboard.components && clipboard.components.length > 0);
+            pasteBtn.classList.toggle('is-disabled', !hasClip);
+        }
+
+        const selectAllBtn = menu.querySelector('[data-ctx-action="select-all"]');
+        if (selectAllBtn) {
+            const hasItems = state.components.length > 0 || state.wires.length > 0;
+            selectAllBtn.classList.toggle('is-disabled', !hasItems);
+        }
+
+        menu.classList.remove('hidden');
+
+        // Position clamped inside canvas viewport
+        const vRect = viewport.getBoundingClientRect();
+        const mWidth = menu.offsetWidth || 232;
+        const mHeight = menu.offsetHeight || 260;
+        let left = clientX - vRect.left;
+        let top = clientY - vRect.top;
+        if (left + mWidth > vRect.width - 10) left = Math.max(10, vRect.width - mWidth - 10);
+        if (top + mHeight > vRect.height - 10) top = Math.max(10, vRect.height - mHeight - 10);
+        menu.style.left = `${Math.max(10, left)}px`;
+        menu.style.top = `${Math.max(10, top)}px`;
+    }
+
+    // ========================================
     // CANVAS MOUSE EVENTS
     // ========================================
+    canvas.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        const pos = screenToWorld(e.clientX, e.clientY);
+        const hitComp = findComponentAt(pos.x, pos.y);
+        const hitWire = !hitComp ? findWireAt(pos.x, pos.y) : null;
+
+        if (hitComp && !state.selectedComponentIds.includes(hitComp.id)) {
+            state.selectedComponentIds = [hitComp.id];
+            syncSelectedWiresForComponents();
+            updateInspector();
+        } else if (hitWire && hitWire.id !== state.selectedWireId && !state.selectedWireIds.includes(hitWire.id)) {
+            state.selectedComponentIds = [];
+            state.selectedWireId = hitWire.id;
+            state.selectedWireIds = [hitWire.id];
+            updateInspector();
+        }
+
+        showCanvasContextMenu(e.clientX, e.clientY);
+    });
+
+    // Also suppress native right-click popup anywhere inside canvas viewport overlays
+    document.getElementById('canvas-viewport')?.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+    });
+
     canvas.addEventListener('mousedown', (e) => {
+        // Ignore right-click here (handled by contextmenu) so selection stays intact
+        if (e.button === 2) return;
+
+        hideCanvasContextMenu();
+
         const pos = screenToWorld(e.clientX, e.clientY);
         state.mouseWorldX = pos.x;
         state.mouseWorldY = pos.y;
 
-        // Pan: middle-click, space+click, or Ctrl+click
+        // Explicit Pan: middle-click, Space+click, or Ctrl+Left-click (works in any tool mode)
         if (e.button === 1 || spaceDown || (e.button === 0 && (ctrlDown || e.ctrlKey))) {
             e.preventDefault();
             state.isPanning = true;
+            state.panMoved = false;
+            state.panStartedOnEmpty = false;
+            state.panDownX = e.clientX;
+            state.panDownY = e.clientY;
             state.panStartX = e.clientX - state.panX;
             state.panStartY = e.clientY - state.panY;
             canvas.classList.add('cursor-panning');
-            canvas.classList.remove('cursor-pan');
+            canvas.classList.remove('cursor-pan', 'cursor-lasso');
             return;
         }
 
+        if (e.button !== 0) return;
+
+        // LASSO TOOL MODE: freehand selection (or drag if clicking an already-selected component)
+        if (state.activeTool === 'lasso') {
+            const hitComp = findComponentAt(pos.x, pos.y);
+            if (hitComp && state.selectedComponentIds.includes(hitComp.id) && !e.shiftKey) {
+                state.isDraggingComponents = true;
+                state.dragMouseStartX = pos.x;
+                state.dragMouseStartY = pos.y;
+                state.dragOrigPositions = {};
+                state.selectedComponentIds.forEach(id => {
+                    const c = state.components.find(cc => cc.id === id);
+                    if (c) state.dragOrigPositions[id] = { x: c.x, y: c.y };
+                });
+                return;
+            }
+
+            if (!e.shiftKey) {
+                state.selectedComponentIds = [];
+                state.selectedWireId = null;
+                state.selectedWireIds = [];
+                updateInspector();
+            }
+            state.isLassoSelecting = true;
+            state.lassoPoints = [{ x: pos.x, y: pos.y }];
+            return;
+        }
+
+        // PAN TOOL MODE (Default): interact with pins/components/wires, left-drag empty canvas to pan
         // 1. Click on pin → start wire
         const hitPin = findPinAt(pos.x, pos.y);
         if (hitPin) {
@@ -1990,6 +2407,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     state.selectedComponentIds.push(hitComp.id);
                 }
             }
+            syncSelectedWiresForComponents();
 
             // Start drag — total-displacement approach
             state.isDraggingComponents = true;
@@ -2008,22 +2426,35 @@ document.addEventListener('DOMContentLoaded', () => {
         // 3. Click on wire / cable
         const hitWire = findWireAt(pos.x, pos.y);
         if (hitWire) {
-            state.selectedWireId = hitWire.id;
-            state.selectedComponentIds = [];
+            if (e.shiftKey) {
+                if (state.selectedWireIds.includes(hitWire.id)) {
+                    state.selectedWireIds = state.selectedWireIds.filter(id => id !== hitWire.id);
+                } else {
+                    state.selectedWireIds.push(hitWire.id);
+                }
+                state.selectedWireId = (state.selectedComponentIds.length === 0 && state.selectedWireIds.length === 1)
+                    ? state.selectedWireIds[0]
+                    : null;
+            } else {
+                state.selectedWireId = hitWire.id;
+                state.selectedWireIds = [hitWire.id];
+                state.selectedComponentIds = [];
+            }
             updateInspector();
             return;
         }
 
-        // 4. Empty space → box select or deselect
-        if (!e.shiftKey) {
-            state.selectedComponentIds = [];
-            state.selectedWireId = null;
-            updateInspector();
-        }
-
-        state.isBoxSelecting = true;
-        state.boxSelectStart = { x: pos.x, y: pos.y };
-        state.boxSelectCurrent = { x: pos.x, y: pos.y };
+        // 4. Empty space → Left-Mouse Button Pan (and plain click without drag deselects)
+        e.preventDefault();
+        state.isPanning = true;
+        state.panMoved = false;
+        state.panStartedOnEmpty = !e.shiftKey;
+        state.panDownX = e.clientX;
+        state.panDownY = e.clientY;
+        state.panStartX = e.clientX - state.panX;
+        state.panStartY = e.clientY - state.panY;
+        canvas.classList.add('cursor-panning');
+        canvas.classList.remove('cursor-pan');
     });
 
     canvas.addEventListener('mousemove', (e) => {
@@ -2032,6 +2463,9 @@ document.addEventListener('DOMContentLoaded', () => {
         state.mouseWorldY = pos.y;
 
         if (state.isPanning) {
+            if (Math.hypot(e.clientX - state.panDownX, e.clientY - state.panDownY) > 4) {
+                state.panMoved = true;
+            }
             state.panX = e.clientX - state.panStartX;
             state.panY = e.clientY - state.panStartY;
             return;
@@ -2059,6 +2493,14 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        if (state.isLassoSelecting) {
+            const last = state.lassoPoints[state.lassoPoints.length - 1];
+            if (!last || Math.hypot(pos.x - last.x, pos.y - last.y) >= 4 / state.zoom) {
+                state.lassoPoints.push({ x: pos.x, y: pos.y });
+            }
+            return;
+        }
+
         if (state.isBoxSelecting) {
             state.boxSelectCurrent = { x: pos.x, y: pos.y };
         }
@@ -2066,9 +2508,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.addEventListener('mouseup', (e) => {
         if (state.isPanning) {
+            const wasEmptyClick = state.panStartedOnEmpty && !state.panMoved;
             state.isPanning = false;
+            state.panStartedOnEmpty = false;
             canvas.classList.remove('cursor-panning');
-            if (ctrlDown) canvas.classList.add('cursor-pan');
+            if (state.activeTool === 'lasso' && !ctrlDown && !spaceDown) {
+                canvas.classList.add('cursor-lasso');
+            } else {
+                canvas.classList.add('cursor-pan');
+            }
+            if (wasEmptyClick) {
+                clearSelection();
+            }
         }
 
         // Release push button
@@ -2108,6 +2559,45 @@ document.addEventListener('DOMContentLoaded', () => {
             state.wireStartPin = null;
         }
 
+        // Finish Lasso freehand selection (selects components AND wires inside/connecting them)
+        if (state.isLassoSelecting) {
+            state.isLassoSelecting = false;
+            const polygon = state.lassoPoints;
+            state.lassoPoints = [];
+
+            if (polygon.length >= 3) {
+                const pickedComps = state.components
+                    .filter(c => isComponentInPolygon(c, polygon))
+                    .map(c => c.id);
+                const pickedWires = state.wires
+                    .filter(w => isWireInPolygon(w, polygon))
+                    .map(w => w.id);
+
+                if (e.shiftKey) {
+                    const mergedComps = new Set([...state.selectedComponentIds, ...pickedComps]);
+                    state.selectedComponentIds = Array.from(mergedComps);
+                    syncSelectedWiresForComponents([...state.selectedWireIds, ...pickedWires]);
+                } else {
+                    state.selectedComponentIds = pickedComps;
+                    syncSelectedWiresForComponents(pickedWires);
+                }
+                updateInspector();
+            } else if (polygon.length > 0) {
+                const pt = polygon[0];
+                const hitComp = findComponentAt(pt.x, pt.y);
+                const hitWire = !hitComp ? findWireAt(pt.x, pt.y) : null;
+                if (hitComp) {
+                    state.selectedComponentIds = [hitComp.id];
+                    syncSelectedWiresForComponents();
+                } else if (hitWire) {
+                    state.selectedComponentIds = [];
+                    state.selectedWireId = hitWire.id;
+                    state.selectedWireIds = [hitWire.id];
+                }
+                updateInspector();
+            }
+        }
+
         // Finish box select
         if (state.isBoxSelecting) {
             state.isBoxSelecting = false;
@@ -2119,6 +2609,7 @@ document.addEventListener('DOMContentLoaded', () => {
             state.selectedComponentIds = state.components
                 .filter(c => c.x >= x1 && c.x + c.width <= x2 && c.y >= y1 && c.y + c.height <= y2)
                 .map(c => c.id);
+            syncSelectedWiresForComponents();
             updateInspector();
         }
 
@@ -2132,6 +2623,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Zoom with mouse wheel
     canvas.addEventListener('wheel', (e) => {
         e.preventDefault();
+        hideCanvasContextMenu();
         const zoomFactor = 1.1;
         const pos = screenToWorld(e.clientX, e.clientY);
 
@@ -2151,6 +2643,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const hitComp = findComponentAt(pos.x, pos.y);
         if (hitComp && COMPONENT_SPECS[hitComp.type]?.isAnnotation) {
             state.selectedComponentIds = [hitComp.id];
+            syncSelectedWiresForComponents();
             updateInspector();
             const textInput = document.getElementById('prop-annot-text');
             if (textInput) {
@@ -2168,49 +2661,34 @@ document.addEventListener('DOMContentLoaded', () => {
             ctrlDown = true;
             if (!state.isPanning && !state.isDraggingComponents) {
                 canvas.classList.add('cursor-pan');
+                canvas.classList.remove('cursor-lasso');
             }
         }
-        if (e.key === ' ') {
+        if (e.key === ' ' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
             spaceDown = true;
             e.preventDefault();
+            if (!state.isPanning && !state.isDraggingComponents) {
+                canvas.classList.add('cursor-pan');
+                canvas.classList.remove('cursor-lasso');
+            }
         }
 
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
 
-        if (e.key === 'Delete' || e.key === 'Backspace') {
-            let changed = false;
-            // Delete selected wire / cable
-            if (state.selectedWireId) {
-                state.wires = state.wires.filter(w => w.id !== state.selectedWireId);
-                state.selectedWireId = null;
-                changed = true;
-                showToast('Cable Deleted');
-            }
-            // Delete selected components
-            if (state.selectedComponentIds.length > 0) {
-                state.components = state.components.filter(c => !state.selectedComponentIds.includes(c.id));
-                state.wires = state.wires.filter(w =>
-                    !state.selectedComponentIds.includes(w.fromCompId) &&
-                    !state.selectedComponentIds.includes(w.toCompId)
-                );
-                state.selectedComponentIds = [];
-                changed = true;
-                showToast('Component Deleted');
-            }
-            if (changed) {
-                saveHistory();
-                updateInspector();
-                updateStats();
-            }
-        } else if (e.key === 'r' || e.key === 'R') {
-            if (state.selectedComponentIds.length === 1) {
-                const comp = state.components.find(c => c.id === state.selectedComponentIds[0]);
-                if (comp) {
-                    comp.rotation = (comp.rotation + 90) % 360;
-                    saveHistory();
-                    showToast('Rotated');
-                }
-            }
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) {
+            e.preventDefault();
+            selectAll();
+        } else if (e.key === 'Delete' || e.key === 'Backspace') {
+            deleteSelected();
+        } else if (!e.ctrlKey && !e.metaKey && (e.key === 'l' || e.key === 'L')) {
+            e.preventDefault();
+            const nextTool = state.activeTool === 'lasso' ? 'pan' : 'lasso';
+            setActiveTool(nextTool);
+            showToast(nextTool === 'lasso' ? 'Lasso Tool Active — drag to select' : 'Pan Tool Active — left-drag to pan');
+        } else if (!e.ctrlKey && !e.metaKey && (e.key === 'v' || e.key === 'V')) {
+            setActiveTool('pan');
+        } else if (!e.ctrlKey && !e.metaKey && (e.key === 'r' || e.key === 'R')) {
+            rotateSelected();
         } else if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C')) {
             e.preventDefault();
             copySelected();
@@ -2220,25 +2698,14 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if ((e.ctrlKey || e.metaKey) && (e.key === 'x' || e.key === 'X')) {
             e.preventDefault();
             copySelected();
-            if (state.selectedComponentIds.length > 0) {
-                state.components = state.components.filter(c => !state.selectedComponentIds.includes(c.id));
-                state.wires = state.wires.filter(w =>
-                    !state.selectedComponentIds.includes(w.fromCompId) &&
-                    !state.selectedComponentIds.includes(w.toCompId)
-                );
-                state.selectedComponentIds = [];
-                saveHistory();
-                updateInspector();
-                updateStats();
-                showToast('Cut');
-            }
-        } else if (e.ctrlKey && e.key === 'z') {
+            deleteSelected();
+        } else if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
             e.preventDefault();
             undo();
-        } else if (e.ctrlKey && e.key === 'y') {
+        } else if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || e.key === 'Y')) {
             e.preventDefault();
             redo();
-        } else if (e.ctrlKey && e.key === 'd') {
+        } else if ((e.ctrlKey || e.metaKey) && (e.key === 'd' || e.key === 'D')) {
             e.preventDefault();
             duplicateSelected();
         } else if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
@@ -2253,19 +2720,32 @@ document.addEventListener('DOMContentLoaded', () => {
             addNewTab();
         } else if (e.key === 'Escape') {
             state.wireStartPin = null;
-            state.selectedComponentIds = [];
-            state.selectedWireId = null;
-            updateInspector();
+            state.isLassoSelecting = false;
+            state.lassoPoints = [];
+            hideCanvasContextMenu();
+            if (state.selectedComponentIds.length > 0 || state.selectedWireId || state.selectedWireIds.length > 0) {
+                clearSelection();
+            } else if (state.activeTool === 'lasso') {
+                setActiveTool('pan');
+                showToast('Switched to Pan Tool');
+            }
         }
     });
 
     window.addEventListener('keyup', (e) => {
         if (e.key === 'Control') {
             ctrlDown = false;
-            if (!state.isPanning) canvas.classList.remove('cursor-pan');
+            if (!state.isPanning && state.activeTool === 'lasso' && !spaceDown) {
+                canvas.classList.remove('cursor-pan');
+                canvas.classList.add('cursor-lasso');
+            }
         }
         if (e.key === ' ') {
             spaceDown = false;
+            if (!state.isPanning && state.activeTool === 'lasso' && !ctrlDown) {
+                canvas.classList.remove('cursor-pan');
+                canvas.classList.add('cursor-lasso');
+            }
         }
     });
 
@@ -2283,6 +2763,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (comp) {
                 state.components.push(comp);
                 state.selectedComponentIds = [comp.id];
+                state.selectedWireId = null;
+                state.selectedWireIds = [];
                 saveHistory();
                 updateInspector();
                 showToast(`Added ${COMPONENT_SPECS[type].title}`);
@@ -2342,6 +2824,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (comp) {
                 state.components.push(comp);
                 state.selectedComponentIds = [comp.id];
+                state.selectedWireId = null;
+                state.selectedWireIds = [];
                 saveHistory();
                 updateInspector();
                 showToast(`Dropped ${COMPONENT_SPECS[type].title}`);
@@ -2387,6 +2871,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     toEl.textContent = tgtComp ? (tgtComp.label || tgtComp.type) + ` (In ${wire.toPinIdx + 1})` : wire.toCompId;
                 }
 
+                updateCanvasSelectionMenu();
                 updateStats();
                 return;
             }
@@ -2527,17 +3012,20 @@ document.addEventListener('DOMContentLoaded', () => {
             generateTruthTable();
         }
 
+        updateCanvasSelectionMenu();
         updateStats();
     }
 
     function duplicateSelected() {
         if (state.selectedComponentIds.length === 0) return;
+        const idMap = {};
         const newIds = [];
         state.selectedComponentIds.forEach(id => {
             const comp = state.components.find(c => c.id === id);
             if (comp) {
                 const copy = createComponent(comp.type, comp.x + 30, comp.y + 30);
                 copy.label = comp.label;
+                copy.rotation = comp.rotation || 0;
                 copy.numInputs = comp.numInputs;
                 copy.numOutputs = comp.numOutputs;
                 if (comp.text !== undefined) copy.text = comp.text;
@@ -2547,13 +3035,36 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (comp.height !== undefined) copy.height = comp.height;
                 updateComponentPins(copy);
                 state.components.push(copy);
+                idMap[comp.id] = copy.id;
                 newIds.push(copy.id);
             }
         });
+
+        // Also duplicate wires connecting the duplicated components
+        const newWireIds = [];
+        const origSet = new Set(state.selectedComponentIds);
+        const internalWires = state.wires.filter(w => origSet.has(w.fromCompId) && origSet.has(w.toCompId));
+        internalWires.forEach(w => {
+            if (idMap[w.fromCompId] && idMap[w.toCompId]) {
+                const newWire = {
+                    id: 'wire_' + Math.random().toString(36).substr(2, 9),
+                    fromCompId: idMap[w.fromCompId],
+                    fromPinIdx: w.fromPinIdx,
+                    toCompId: idMap[w.toCompId],
+                    toPinIdx: w.toPinIdx,
+                    value: 0
+                };
+                state.wires.push(newWire);
+                newWireIds.push(newWire.id);
+            }
+        });
+
         state.selectedComponentIds = newIds;
+        state.selectedWireId = null;
+        state.selectedWireIds = newWireIds;
         saveHistory();
         updateInspector();
-        showToast('Duplicated');
+        showToast(newIds.length > 1 ? `Duplicated ${newIds.length} components` : 'Duplicated');
     }
 
     // ========================================
@@ -2623,6 +3134,7 @@ document.addEventListener('DOMContentLoaded', () => {
         state.wires.push(...newWires);
         state.selectedComponentIds = newComponentIds;
         state.selectedWireId = null;
+        state.selectedWireIds = newWires.map(w => w.id);
 
         // Shift clipboard slightly for cascade pasting
         clipboard.components.forEach(c => {
@@ -2861,6 +3373,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!isl) return;
         state.selectedComponentIds = isl.comps.map(c => c.id);
         state.selectedWireId = null;
+        syncSelectedWiresForComponents();
         state.highlightedIslandIdx = isl.idx;
 
         const cx = (isl.bounds.minX + isl.bounds.maxX) / 2;
@@ -3214,42 +3727,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    document.getElementById('btn-prop-rotate')?.addEventListener('click', () => {
-        if (state.selectedComponentIds.length === 1) {
-            const comp = state.components.find(c => c.id === state.selectedComponentIds[0]);
-            if (comp) {
-                comp.rotation = (comp.rotation + 90) % 360;
-                saveHistory();
-            }
-        }
-    });
+    document.getElementById('btn-prop-rotate')?.addEventListener('click', rotateSelected);
 
     document.getElementById('btn-prop-duplicate')?.addEventListener('click', duplicateSelected);
 
-    document.getElementById('btn-prop-delete')?.addEventListener('click', () => {
-        if (state.selectedComponentIds.length > 0) {
-            state.components = state.components.filter(c => !state.selectedComponentIds.includes(c.id));
-            state.wires = state.wires.filter(w =>
-                !state.selectedComponentIds.includes(w.fromCompId) &&
-                !state.selectedComponentIds.includes(w.toCompId)
-            );
-            state.selectedComponentIds = [];
-            saveHistory();
-            updateInspector();
-            showToast('Deleted');
-        }
-    });
+    document.getElementById('btn-prop-delete')?.addEventListener('click', deleteSelected);
 
-    document.getElementById('btn-prop-delete-wire')?.addEventListener('click', () => {
-        if (state.selectedWireId) {
-            state.wires = state.wires.filter(w => w.id !== state.selectedWireId);
-            state.selectedWireId = null;
-            saveHistory();
-            updateInspector();
-            updateStats();
-            showToast('Cable Deleted');
-        }
-    });
+    document.getElementById('btn-prop-delete-wire')?.addEventListener('click', deleteSelected);
 
     // Annotations & Notes Properties Event Listeners
     document.getElementById('prop-annot-text')?.addEventListener('input', (e) => {
@@ -3419,11 +3903,67 @@ document.addEventListener('DOMContentLoaded', () => {
         state.components = [];
         state.wires = [];
         state.selectedComponentIds = [];
+        state.selectedWireId = null;
+        state.selectedWireIds = [];
+        hideCanvasContextMenu();
         saveHistory();
         updateInspector();
         updateStats();
         showToast('Canvas Cleared');
     });
+
+    // Pan / Lasso Tool Switcher in Navigation Bar
+    document.getElementById('btn-pan-tool')?.addEventListener('click', () => {
+        setActiveTool('pan');
+        showToast('Pan Tool Active — left-drag empty canvas to pan');
+    });
+    document.getElementById('btn-lasso-tool')?.addEventListener('click', () => {
+        const nextTool = state.activeTool === 'lasso' ? 'pan' : 'lasso';
+        setActiveTool(nextTool);
+        showToast(nextTool === 'lasso' ? 'Lasso Tool Active — draw around components & wires' : 'Pan Tool Active');
+    });
+
+    // Liquid Glass Floating Selection Menu Actions
+    document.getElementById('btn-canvas-dup')?.addEventListener('click', () => duplicateSelected());
+    document.getElementById('btn-canvas-copy')?.addEventListener('click', () => copySelected());
+    document.getElementById('btn-canvas-rotate')?.addEventListener('click', () => rotateSelected());
+    document.getElementById('btn-canvas-fit')?.addEventListener('click', () => {
+        const selectedComps = state.components.filter(c => state.selectedComponentIds.includes(c.id));
+        fitBoundsToView(selectedComps);
+    });
+    document.getElementById('btn-canvas-delete')?.addEventListener('click', () => deleteSelected());
+    document.getElementById('btn-canvas-deselect')?.addEventListener('click', () => clearSelection());
+
+    // Liquid Glass Custom Right-Click Context Menu Actions
+    document.getElementById('canvas-context-menu')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-ctx-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-ctx-action');
+        hideCanvasContextMenu();
+        if (action === 'duplicate') duplicateSelected();
+        else if (action === 'copy') copySelected();
+        else if (action === 'paste') pasteClipboard();
+        else if (action === 'rotate') rotateSelected();
+        else if (action === 'select-all') selectAll();
+        else if (action === 'toggle-lasso') {
+            const nextTool = state.activeTool === 'lasso' ? 'pan' : 'lasso';
+            setActiveTool(nextTool);
+            showToast(nextTool === 'lasso' ? 'Lasso Tool Active' : 'Pan Tool Active');
+        }
+        else if (action === 'fit-all') fitBoundsToView(state.components);
+        else if (action === 'delete') deleteSelected();
+    });
+
+    // Close custom context menu on outside click
+    document.addEventListener('mousedown', (e) => {
+        const menu = document.getElementById('canvas-context-menu');
+        if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && e.target !== canvas) {
+            hideCanvasContextMenu();
+        }
+    });
+
+    // Initialize default tool mode (Pan)
+    setActiveTool('pan');
 
     document.getElementById('btn-zoom-in')?.addEventListener('click', () => {
         state.zoom = Math.min(3.0, state.zoom * 1.2);
@@ -3436,10 +3976,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('btn-zoom-fit')?.addEventListener('click', () => {
-        state.zoom = 1.0;
-        state.panX = 40;
-        state.panY = 40;
-        document.getElementById('zoom-label').textContent = '100%';
+        fitBoundsToView(state.components);
     });
 
     document.getElementById('btn-open-shortcuts')?.addEventListener('click', () => openModal('modal-shortcuts'));
