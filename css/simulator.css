@@ -65,6 +65,10 @@ body {
     border-color: #10b981 !important;
     box-shadow: inset 0 2px 0 #10b981, 0 4px 12px rgba(16, 185, 129, 0.14);
 }
+.component-drag-card span {
+    font-size: 12.5px !important;
+    line-height: 1.25;
+}
 .component-drag-card.dragging {
     opacity: 0.4;
     transform: scale(0.95);
@@ -117,11 +121,11 @@ body {
 .tab-bar-container {
     display: flex;
     align-items: center;
-    gap: 2px;
-    padding: 4px 8px;
+    gap: 4px;
+    padding: 5px 10px;
     background: #0c1220;
     border-bottom: 1px solid #1e293b;
-    min-height: 36px;
+    min-height: 42px;
     overflow-x: auto;
     flex-shrink: 0;
 }
@@ -132,10 +136,10 @@ body {
 .tab-pill {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
+    gap: 7px;
+    padding: 7px 14px;
     border-radius: 8px 8px 0 0;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 500;
     color: #94a3b8;
     background: transparent;
@@ -177,10 +181,10 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     border-radius: 4px;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1;
     color: #64748b;
     background: transparent;
@@ -198,10 +202,10 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     border-radius: 6px;
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 600;
     color: #64748b;
     background: transparent;
@@ -222,11 +226,11 @@ body {
     color: #e2e8f0;
     border: 1px solid #10b981;
     border-radius: 4px;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 500;
-    padding: 2px 6px;
+    padding: 3px 8px;
     outline: none;
-    width: 120px;
+    width: 140px;
     font-family: 'Inter', sans-serif;
 }
 
@@ -308,13 +312,18 @@ html:not(.dark) #btn-export-img:hover {
     border-color: #6ee7b7 !important;
 }
 
-/* Simulation Controls Bar */
+/* Simulation & Canvas Action Strip in Light Mode */
+html:not(.dark) #sim-action-bar {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
 html:not(.dark) .sim-controls-bar {
     background-color: transparent !important;
     border-color: #e2e8f0 !important;
 }
 html:not(.dark) .sim-speed-box {
-    border-color: #cbd5e1 !important;
+    border-color: #e2e8f0 !important;
 }
 html:not(.dark) .sim-speed-box span.text-slate-400 {
     color: #64748b !important;
@@ -323,14 +332,14 @@ html:not(.dark) #speed-value {
     color: #059669 !important;
 }
 html:not(.dark) #btn-step {
-    color: #475569 !important;
+    color: #334155 !important;
 }
 html:not(.dark) #btn-step:hover {
-    background-color: #ffffff !important;
+    background-color: #f1f5f9 !important;
     color: #0f172a !important;
 }
 html:not(.dark) #btn-reset-sim {
-    color: #64748b !important;
+    color: #475569 !important;
 }
 html:not(.dark) #btn-reset-sim:hover {
     background-color: #fee2e2 !important;
@@ -355,11 +364,11 @@ html:not(.dark) .undo-redo-group {
 }
 html:not(.dark) #btn-undo,
 html:not(.dark) #btn-redo {
-    color: #475569 !important;
+    color: #334155 !important;
 }
 html:not(.dark) #btn-undo:hover:not(:disabled),
 html:not(.dark) #btn-redo:hover:not(:disabled) {
-    background-color: #ffffff !important;
+    background-color: #f1f5f9 !important;
     color: #0f172a !important;
 }
 
@@ -538,7 +547,7 @@ html:not(.dark) main .glass-panel {
 html:not(.dark) #btn-zoom-in,
 html:not(.dark) #btn-zoom-out,
 html:not(.dark) #btn-zoom-fit {
-    color: #475569 !important;
+    color: #334155 !important;
     border-color: #e2e8f0 !important;
 }
 html:not(.dark) #btn-zoom-in:hover,
@@ -551,14 +560,15 @@ html:not(.dark) #zoom-label {
     color: #059669 !important;
 }
 html:not(.dark) #btn-open-shortcuts {
-    background-color: rgba(255, 255, 255, 0.95) !important;
-    border-color: #e2e8f0 !important;
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
     color: #334155 !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06) !important;
+    box-shadow: none !important;
 }
 html:not(.dark) #btn-open-shortcuts:hover {
     color: #059669 !important;
-    background-color: #ffffff !important;
+    border-color: #10b981 !important;
+    background-color: #ecfdf5 !important;
 }
 html:not(.dark) #canvas-status-text {
     color: #475569 !important;
@@ -818,10 +828,10 @@ html:not(.dark) #truth-tbody td.text-emerald-400 {
     background: rgba(15, 23, 42, 0.45);
 }
 .truth-locate-btn {
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 600;
-    padding: 3px 8px;
-    border-radius: 3px;
+    padding: 4px 10px;
+    border-radius: 4px;
     border: 1px solid #334155;
     background: #1e293b;
     color: #e2e8f0;
@@ -1074,9 +1084,9 @@ html:not(.dark) #prop-annot-height {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 10px;
-    border-radius: 4px;
-    font-size: 12px;
+    padding: 7px 13px;
+    border-radius: 6px;
+    font-size: 13.5px;
     font-weight: 600;
     color: #cbd5e1;
     background: #141920;

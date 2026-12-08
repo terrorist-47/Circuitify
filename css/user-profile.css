@@ -479,14 +479,14 @@
 }
 
 .circuit-actions .btn-sm {
-    font-size: 0.78rem;
-    padding: 0.42rem 0.85rem;
-    border-radius: 4px;
+    font-size: 0.86rem;
+    padding: 0.52rem 1rem;
+    border-radius: 6px;
     cursor: pointer;
-    font-weight: 500;
+    font-weight: 600;
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.4rem;
     transition: background 0.15s, border-color 0.15s;
 }
 
