@@ -1,0 +1,22 @@
+# Environment & generated secrets (never commit)
+.env
+.env.*
+!.env.example
+js/supabase/env.local.js
+
+# Local Supabase CLI temp files
+supabase/.temp/
+supabase/.branches/
+
+# Dependencies & local installers
+node_modules/
+*.msi
+*.exe
+
+# Logs & OS/editor artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

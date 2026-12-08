@@ -1,0 +1,47 @@
+web project details: Based or refrenced from circuit verse but easier (but a big and complex one with db planned if the simpler version is succesful)
+
+Must have:
+
+ 1 interative and dynamic UI 
+
+2 working system
+
+ 3 DATAbase (optional?) 
+
+4 at least 10-15 web pages 
+
+
+
+Features: 
+
+1 drag and drop 
+
+2 components like logic gates resistor and other simple fundamental hardware 
+
+3 login system (opitonal at last)
+
+4 export and import mechanism 
+
+5 affter dropping components clicking the component again will make a small with will pop up at side containing info of the component 
+
+6 should able to modify small properties of the component 
+
+7 tutorial guide same as circuitverse 
+
+8 light and darkmode 
+
+9 and so on suggest some more features that i can put in my website
+
+
+
+frontend: html css and javascript
+
+database: optional
+
+backend for logical things: typescript and javascript (need more suggestions)
+
+other languages recommendation needed for logical shits of gates and other components
+
+
+
+Main plan: make a structured plan or stepwise algorithm and make 1 page/feature at once and polish it and move to next step also give list of good colour theme for the app and it would be better if get pices of the website with colours before getting code and I need to get prompts for each and every step. 

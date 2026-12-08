@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circuitify | About the Project</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <style>
+        .about-hero {
+            text-align: center;
+            padding: 4rem 1.5rem 2.5rem;
+            max-width: 820px;
+            margin: 0 auto;
+        }
+        .about-hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+        .about-hero p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .about-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1.5rem 1.5rem 5rem;
+        }
+
+        .about-card {
+            background: transparent;
+            border: none;
+            border-top: 1px solid var(--border);
+            border-radius: 0;
+            padding: 2rem 0;
+            margin-bottom: 0;
+            box-shadow: none;
+        }
+        .about-card h2 {
+            font-size: 1.35rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+        .about-card p {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+        .about-card p:last-child { margin-bottom: 0; }
+
+        .about-tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 1.25rem;
+        }
+        .tech-pill {
+            background: var(--bg-secondary);
+            border: none;
+            padding: 0.9rem 1rem;
+            border-radius: 0;
+            text-align: left;
+        }
+        .tech-pill strong {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--accent);
+            margin-bottom: 0.25rem;
+        }
+        .tech-pill span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <path d="M2 15h10"></path>
+                    <path d="m9 18 3-3-3-3"></path>
+                </svg>
+                Circuitify
+            </a>
+            <nav class="nav-links" aria-label="Main Navigation">
+                <a href="../index.html">Home</a>
+                <a href="simulator.html">Simulator</a>
+                <a href="projects.html" id="nav-link-projects" class="auth-nav-projects hidden">My Projects</a>
+                <a href="user-profile.html">Community</a>
+                <a href="components.html">Components</a>
+                <a href="examples.html">Examples</a>
+                <a href="documentation.html">Docs</a>
+                <a href="about.html" class="active">About</a>
+            </nav>
+            <div class="nav-actions">
+
+
+                <!-- Sign In (shown when logged out) -->
+                <a href="#" id="auth-sign-in-btn" class="btn btn-outline" style="font-size: 0.85rem; padding: 0.5rem 1rem;">Sign In</a>
+
+                <!-- User profile menu (shown when logged in) -->
+                <div id="auth-user-menu-btn" class="auth-user-menu hidden">
+                    <button class="auth-avatar-btn">
+                        <span class="auth-avatar-circle" id="auth-user-initials">?</span>
+                        <span class="auth-user-name">Account</span>
+                    </button>
+                    <div id="auth-user-dropdown" class="auth-dropdown hidden">
+                        <div class="auth-dropdown-header">
+                            <div class="auth-title">Logged In As</div>
+                            <div class="auth-email" id="auth-user-email">—</div>
+                        </div>
+                        <a href="user-profile.html" id="auth-view-profile-btn" class="auth-view-profile-btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            Account Profile
+                        </a>
+                        <a href="projects.html" id="auth-my-projects-link">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
+                            </svg>
+                            My Projects
+                        </a>
+                        <a href="simulator.html">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                            </svg>
+                            Open Simulator
+                        </a>
+                        <div class="auth-dropdown-divider"></div>
+                        <button id="auth-logout-btn" class="logout-item auth-logout-btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
+                            </svg>
+                            Sign Out
+                        </button>
+                    </div>
+                </div>
+
+                <a href="simulator.html" class="btn btn-primary" style="font-size: 0.85rem; padding: 0.5rem 1rem;">
+                    Simulator
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="about-hero">
+            <h1>About <span class="text-accent">Circuitify</span></h1>
+            <p>Circuitify was designed to bridge the gap between abstract computer science boolean theory and hands-on digital hardware engineering.</p>
+        </section>
+
+        <section class="about-container">
+            <div class="about-card">
+                <h2>Our Mission</h2>
+                <p>Digital logic education is often weighed down by heavy, clunky, desktop-only CAD software with steep learning curves. Circuitify provides a zero-install, lightweight, and modern web simulator where students, educators, and hobbyists can instantly wire gates, monitor propagation delays, and verify truth tables.</p>
+            </div>
+
+            <div class="about-card">
+                <h2>Zero-Lag Architecture</h2>
+                <p>Circuitify is built using pure vanilla web technologies: hardware-accelerated 2D Canvas rendering, discrete-time logic tick loops, and zero heavy front-end framework bloat. Everything runs at 60 frames per second directly in your browser.</p>
+                <div class="about-tech-grid">
+                    <div class="tech-pill">
+                        <strong>HTML5 Canvas</strong>
+                        <span>Custom 2D Vector Engine</span>
+                    </div>
+                    <div class="tech-pill">
+                        <strong>Vanilla JavaScript</strong>
+                        <span>Zero Framework Overhead</span>
+                    </div>
+                    <div class="tech-pill">
+                        <strong>Supabase</strong>
+                        <span>PostgreSQL & Cloud Auth</span>
+                    </div>
+                    <div class="tech-pill">
+                        <strong>JSON Schema</strong>
+                        <span>Open Circuit File Standards</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="about-card">
+                <h2>Cloud Sync & Privacy</h2>
+                <p>Every circuit you save with Cloud Save is stored in your personal Supabase project database protected with PostgreSQL Row Level Security (RLS). You can inspect, modify, or permanently delete your user account and data at any time from your Supabase dashboard with zero lock-in.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- AUTH MODAL -->
+    <div id="auth-modal" class="auth-modal-overlay hidden">
+        <div class="auth-modal-card">
+            <button id="auth-modal-close" class="close-btn">&times;</button>
+            <h2 style="font-size:1.25rem; margin-bottom:0.25rem;">Welcome to Circuitify</h2>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">Sign in to save circuits to Supabase cloud database.</p>
+            <div class="auth-tabs">
+                <button id="auth-tab-signin" class="active">Sign In</button>
+                <button id="auth-tab-signup">Sign Up</button>
+            </div>
+            <div id="auth-error" class="auth-msg auth-msg-error hidden"></div>
+            <div id="auth-success" class="auth-msg auth-msg-success hidden"></div>
+            <form id="auth-form-signin" class="auth-form">
+                <div><label for="auth-signin-email">Email</label><input id="auth-signin-email" type="email" placeholder="you@example.com" required></div>
+                <div><label for="auth-signin-password">Password</label><input id="auth-signin-password" type="password" placeholder="••••••••" required></div>
+                <button type="submit" class="btn-submit">Sign In</button>
+            </form>
+            <form id="auth-form-signup" class="auth-form hidden">
+                <div><label for="auth-signup-email">Email</label><input id="auth-signup-email" type="email" placeholder="you@example.com" required></div>
+                <div><label for="auth-signup-password">Password</label><input id="auth-signup-password" type="password" placeholder="Min 6 characters" required></div>
+                <div><label for="auth-signup-confirm">Confirm Password</label><input id="auth-signup-confirm" type="password" placeholder="••••••••" required></div>
+                <button type="submit" class="btn-submit">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <a href="../index.html" class="logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <path d="M2 15h10"></path>
+                        <path d="m9 18 3-3-3-3"></path>
+                    </svg>
+                    Circuitify
+                </a>
+                <p>An open, visual platform for simulating and learning digital logic circuits directly in your browser.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Product</h4>
+                <ul>
+                    <li><a href="simulator.html">Simulator</a></li>
+                    <li><a href="projects.html">My Projects</a></li>
+                    <li><a href="components.html">Components</a></li>
+                    <li><a href="examples.html">Examples</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="documentation.html">Documentation</a></li>
+                    <li><a href="examples.html">Circuit Examples</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Project</h4>
+                <ul>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="#" data-auth-action="signin">Sign In</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 Circuitify Project. Inspired by the community, built for learners.
+        </div>
+    </footer>
+
+    <script src="../js/global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase/env.local.js"></script>
+    <script src="../js/supabase/supabase-config.js"></script>
+    <script src="../js/supabase/project.js"></script>
+    <script src="../js/supabase/auth.js"></script>
+</body>
+
+</html>
+

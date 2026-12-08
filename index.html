@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circuitify | Build, Simulate, Learn</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <path d="M2 15h10"></path>
+                    <path d="m9 18 3-3-3-3"></path>
+                </svg>
+                Circuitify
+            </a>
+
+            <nav class="nav-links" aria-label="Main Navigation">
+                <a href="index.html" class="active">Home</a>
+                <a href="pages/simulator.html">Simulator</a>
+                <a href="pages/projects.html" id="nav-link-projects" class="auth-nav-projects hidden">My Projects</a>
+                <a href="pages/user-profile.html">Community</a>
+                <a href="pages/components.html">Components</a>
+                <a href="pages/examples.html">Examples</a>
+                <a href="pages/documentation.html">Docs</a>
+                <a href="pages/about.html">About</a>
+            </nav>
+
+            <div class="nav-actions">
+                <!-- Sign In button (shown when logged out) -->
+                <a href="#" id="auth-sign-in-btn" class="btn btn-outline">Sign In</a>
+
+                <!-- User menu (shown when logged in) -->
+                <div id="auth-user-menu-btn" class="auth-user-menu hidden">
+                    <button class="auth-avatar-btn">
+                        <span class="auth-avatar-circle" id="auth-user-initials">?</span>
+                        <span class="auth-user-name">Account</span>
+                    </button>
+                    <div id="auth-user-dropdown" class="auth-dropdown hidden"></div>
+                </div>
+
+                <button class="btn-icon mobile-menu-btn" aria-label="Menu">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="home-main">
+
+        <!-- HERO SECTION WITH FLIPBOOK FRAME STUDIO -->
+        <section class="hero-wrapper reveal-section visible">
+            <div class="hero-ambient" aria-hidden="true"></div>
+            <div class="hero">
+                <div class="hero-content">
+                    <div class="hero-eyebrow">
+                        <span class="pulse-dot"></span>
+                        <span>Interactive Digital Logic Studio</span>
+                    </div>
+                    <h1>
+                        Sketch, Animate &amp; Simulate
+                        <span class="hero-gradient-text">Circuits.</span>
+                    </h1>
+                    <p>
+                        Design digital logic frame by frame in your browser. Wire gates, MUX &amp; DEMUX blocks, trace live pulses, and generate truth tables with zero setup.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="pages/simulator.html" class="btn btn-primary btn-hero-glow">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                            </svg>
+                            Launch Simulator
+                        </a>
+                        <a href="pages/examples.html" class="btn btn-outline btn-hero-ghost">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                <line x1="8" y1="21" x2="16" y2="21"></line>
+                                <line x1="12" y1="17" x2="12" y2="21"></line>
+                            </svg>
+                            Explore Examples
+                        </a>
+                    </div>
+                </div>
+
+                <!-- FlipaClip-Inspired Frame Flipbook Deck -->
+                <div class="hero-flipbook-card" aria-label="Interactive circuit animation preview">
+                    <div class="flipbook-topbar">
+                        <div class="flipbook-title-group">
+                            <span class="flipbook-badge" id="flip-frame-badge">FRAME 01 / 04</span>
+                            <span class="flipbook-scene-name" id="flip-scene-name">Input Signal Pulse</span>
+                        </div>
+                    </div>
+
+                    <div class="flipbook-stage" id="hero-flip-stage">
+                        <div class="flipbook-active-layer" id="flipbook-active-layer"></div>
+                    </div>
+
+                    <!-- FlipaClip-style Frame Timeline -->
+                    <div class="flipbook-timeline" id="flipbook-timeline" role="tablist" aria-label="Animation frames">
+                        <button type="button" class="timeline-frame active" data-frame="0" role="tab" aria-selected="true">
+                            <span class="frame-num">01</span>
+                            <span class="frame-tag">Pulse</span>
+                        </button>
+                        <button type="button" class="timeline-frame" data-frame="1" role="tab" aria-selected="false">
+                            <span class="frame-num">02</span>
+                            <span class="frame-tag">AND Lit</span>
+                        </button>
+                        <button type="button" class="timeline-frame" data-frame="2" role="tab" aria-selected="false">
+                            <span class="frame-num">03</span>
+                            <span class="frame-tag">MUX 2:1</span>
+                        </button>
+                        <button type="button" class="timeline-frame" data-frame="3" role="tab" aria-selected="false">
+                            <span class="frame-num">04</span>
+                            <span class="frame-tag">DEMUX</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Animated Scroll Down Cue -->
+            <a href="#workflow-section" class="scroll-down-cue" id="scroll-down-cue" aria-label="Scroll down to explore">
+                <span class="scroll-mouse">
+                    <span class="scroll-wheel"></span>
+                </span>
+                <span class="scroll-down-label">Scroll to explore</span>
+                <svg class="scroll-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </a>
+        </section>
+
+        <!-- WORKFLOW FEATURE STRIP -->
+        <section id="workflow-section" class="features-strip reveal-section">
+            <div class="section-heading-row">
+                <span class="section-kicker">Workflow</span>
+                <h2>From Blank Canvas to Verified Logic in Seconds</h2>
+            </div>
+            <div class="features-grid">
+                <div class="feature-item reveal-stagger">
+                    <div class="feature-top">
+                        <div class="feature-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <path d="M8 12h8"></path>
+                                <path d="M12 8v8"></path>
+                            </svg>
+                        </div>
+                        <span class="feature-step">01</span>
+                    </div>
+                    <h3>Drag &amp; Drop</h3>
+                    <p>Drop switches, gates, LEDs, and configurable MUX/DEMUX blocks onto a crisp snap grid.</p>
+                </div>
+                <div class="feature-item reveal-stagger">
+                    <div class="feature-top">
+                        <div class="feature-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="18" cy="5" r="3"></circle>
+                                <circle cx="6" cy="12" r="3"></circle>
+                                <circle cx="18" cy="19" r="3"></circle>
+                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                            </svg>
+                        </div>
+                        <span class="feature-step">02</span>
+                    </div>
+                    <h3>Connect</h3>
+                    <p>Snap curved signal wires cleanly between input and output pins with live highlight states.</p>
+                </div>
+                <div class="feature-item reveal-stagger">
+                    <div class="feature-top">
+                        <div class="feature-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                            </svg>
+                        </div>
+                        <span class="feature-step">03</span>
+                    </div>
+                    <h3>Simulate Live</h3>
+                    <p>Watch signals propagate instantly through combinational paths with real-time LEDs.</p>
+                </div>
+                <div class="feature-item reveal-stagger">
+                    <div class="feature-top">
+                        <div class="feature-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                            </svg>
+                        </div>
+                        <span class="feature-step">04</span>
+                    </div>
+                    <h3>Verify &amp; Learn</h3>
+                    <p>Auto-generate truth tables, document circuits with notes, and save projects to the cloud.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- INTERACTIVE GATE & MUX/DEMUX STUDIO PREVIEW -->
+        <section class="preview-section reveal-section">
+            <div class="preview-inner">
+                <div class="preview-header">
+                    <span class="section-kicker">Live Interactive Sandbox</span>
+                    <h2>Test Gates &amp; Multiplexers Right Here</h2>
+                    <p>Pick a component on the left, then click the input toggles on the canvas or any row in the truth table to flip signals live.</p>
+                </div>
+
+                <div class="simulator-mockup">
+                    <div class="mockup-toolbar">
+                        <div class="mockup-window-dots" aria-hidden="true">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <div class="mockup-live-pill">
+                            <span class="pulse-dot"></span>
+                            Interactive
+                        </div>
+                    </div>
+
+                    <div class="mockup-body">
+                        <div class="mockup-sidebar">
+                            <span class="mockup-sidebar-label">COMPONENTS</span>
+                            <button type="button" class="mockup-component-item active" data-gate="AND">AND Gate</button>
+                            <button type="button" class="mockup-component-item" data-gate="OR">OR Gate</button>
+                            <button type="button" class="mockup-component-item" data-gate="NOT">NOT Inverter</button>
+                            <button type="button" class="mockup-component-item" data-gate="NAND">NAND Gate</button>
+                            <button type="button" class="mockup-component-item" data-gate="XOR">XOR Gate</button>
+                            <button type="button" class="mockup-component-item" data-gate="MUX">2:1 MUX</button>
+                            <button type="button" class="mockup-component-item" data-gate="DEMUX">1:2 DEMUX</button>
+                        </div>
+
+                        <div class="mockup-workspace-wrap">
+                            <div class="mockup-workspace flip-stage-box" id="mockup-workspace"></div>
+                            <div class="mockup-hint-bar" id="mockup-hint-bar">
+                                Click input pins (A, B, S…) above or any truth table row below to toggle live state.
+                            </div>
+                        </div>
+
+                        <div class="mockup-properties">
+                            <div class="mockup-prop-head">
+                                <span class="mockup-prop-badge" id="gate-badge">GATE</span>
+                                <h4 id="gate-title">AND Gate</h4>
+                            </div>
+                            <span class="mockup-prop-sub">LIVE TRUTH TABLE</span>
+                            <div id="truth-table-container"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BENEFITS BENTO SECTION -->
+        <section class="benefits-section reveal-section">
+            <div class="benefits-visual reveal-stagger">
+                <div class="benefits-orbit">
+                    <div class="orbit-ring orbit-ring-outer"></div>
+                    <div class="orbit-ring orbit-ring-inner"></div>
+                    <div class="orbit-core">
+                        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                        </svg>
+                    </div>
+                    <span class="orbit-chip chip-1">AND</span>
+                    <span class="orbit-chip chip-2">MUX</span>
+                    <span class="orbit-chip chip-3">XOR</span>
+                    <span class="orbit-chip chip-4">DEMUX</span>
+                </div>
+                <h3>Built for Learners &amp; Creators</h3>
+                <p>Explore boolean algebra visually without fighting cluttered desktop CAD tools.</p>
+            </div>
+
+            <div class="benefits-content">
+                <span class="section-kicker">Why Circuitify</span>
+                <h2>Designed for Clarity, Speed &amp; Discovery</h2>
+                <p>Circuitify turns abstract logic expressions into living, animated circuits you can inspect, share, and publish to the community.</p>
+                <div class="benefits-list">
+                    <div class="benefit-item reveal-stagger">
+                        <div class="benefit-check-box">
+                            <svg class="benefit-check" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <div>
+                            <strong>Intuitive Workspace</strong>
+                            <span>Zero learning curve with crisp snap-to-grid wires, rotation, and undo/redo.</span>
+                        </div>
+                    </div>
+                    <div class="benefit-item reveal-stagger">
+                        <div class="benefit-check-box">
+                            <svg class="benefit-check" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <div>
+                            <strong>Live Signal Feedback</strong>
+                            <span>Watch active HIGH/LOW paths glow emerald in real time as you flip switches.</span>
+                        </div>
+                    </div>
+                    <div class="benefit-item reveal-stagger">
+                        <div class="benefit-check-box">
+                            <svg class="benefit-check" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <div>
+                            <strong>Flexible MUX &amp; DEMUX Blocks</strong>
+                            <span>Customize input and output points on multiplexers and demultiplexers effortlessly.</span>
+                        </div>
+                    </div>
+                    <div class="benefit-item reveal-stagger">
+                        <div class="benefit-check-box">
+                            <svg class="benefit-check" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <div>
+                            <strong>Cloud Projects &amp; Exports</strong>
+                            <span>Save up to 10 cloud circuits, share public profile links, or export PNG/JSON.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FINAL CTA -->
+        <section class="cta-wrapper reveal-section">
+            <div class="final-cta">
+                <div class="cta-grid-bg" aria-hidden="true"></div>
+                <div class="cta-content">
+                    <span class="cta-badge">Free &amp; Browser-Based</span>
+                    <h2>Ready to start building?</h2>
+                    <p>Jump straight into the Circuitify canvas and bring your first digital logic schematic to life.</p>
+                    <div class="cta-actions">
+                        <a href="pages/simulator.html" class="btn btn-primary">Try the Simulator</a>
+                        <a href="pages/components.html" class="btn btn-outline cta-secondary-btn">View Components</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <path d="M2 15h10"></path>
+                        <path d="m9 18 3-3-3-3"></path>
+                    </svg>
+                    Circuitify
+                </a>
+                <p>An open, visual platform for simulating and learning digital logic circuits directly in your browser.
+                </p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Product</h4>
+                <ul>
+                    <li><a href="pages/simulator.html">Simulator</a></li>
+                    <li><a href="pages/components.html">Components</a></li>
+                    <li><a href="pages/examples.html">Examples</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="pages/user-profile.html">Dashboard</a></li>
+                    <li><a href="pages/documentation.html">Documentation</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Project</h4>
+                <ul>
+                    <li><a href="pages/about.html">About Us</a></li>
+                    <li><a href="#" data-auth-action="signin">Sign In</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 Circuitify Project. Inspired by the community, built for learners.
+        </div>
+    </footer>
+
+    <!-- AUTH MODAL -->
+    <div id="auth-modal" class="auth-modal-overlay hidden">
+        <div class="auth-modal-card">
+            <button id="auth-modal-close" class="close-btn">&times;</button>
+            <h2 style="font-size:1.25rem; margin-bottom:0.25rem;">Welcome to Circuitify</h2>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">Sign in to save circuits to the
+                cloud and access them anywhere.</p>
+
+            <div class="auth-tabs">
+                <button id="auth-tab-signin" class="active">Sign In</button>
+                <button id="auth-tab-signup">Sign Up</button>
+            </div>
+
+            <!-- Error / Success messages -->
+            <div id="auth-error" class="auth-msg auth-msg-error hidden"></div>
+            <div id="auth-success" class="auth-msg auth-msg-success hidden"></div>
+
+            <!-- Sign In Form -->
+            <form id="auth-form-signin" class="auth-form">
+                <div>
+                    <label for="auth-signin-email">Email</label>
+                    <input id="auth-signin-email" type="email" placeholder="you@example.com" required>
+                </div>
+                <div>
+                    <label for="auth-signin-password">Password</label>
+                    <input id="auth-signin-password" type="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-submit">Sign In</button>
+            </form>
+
+            <!-- Sign Up Form -->
+            <form id="auth-form-signup" class="auth-form hidden">
+                <div>
+                    <label for="auth-signup-email">Email</label>
+                    <input id="auth-signup-email" type="email" placeholder="you@example.com" required>
+                </div>
+                <div>
+                    <label for="auth-signup-password">Password</label>
+                    <input id="auth-signup-password" type="password" placeholder="Min 6 characters" required>
+                </div>
+                <div>
+                    <label for="auth-signup-confirm">Confirm Password</label>
+                    <input id="auth-signup-confirm" type="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-submit">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/global.js"></script>
+    <script src="js/home.js"></script>
+    <!-- Supabase CDN & Modules -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase/env.local.js"></script>
+    <script src="js/supabase/supabase-config.js"></script>
+    <script src="js/supabase/project.js"></script>
+    <script src="js/supabase/auth.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circuitify | My Projects</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <style>
+        .hidden {
+            display: none !important;
+        }
+
+        /* ── Projects page specific styles ── */
+        .projects-page {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+        .projects-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+        }
+        .projects-header h1 {
+            font-size: 1.75rem;
+        }
+        .projects-header .btn {
+            font-size: 0.85rem;
+        }
+
+        .projects-empty {
+            text-align: center;
+            padding: 4rem 1rem;
+            color: var(--text-muted);
+        }
+        .projects-empty svg {
+            width: 64px; height: 64px;
+            margin: 0 auto 1rem;
+            color: var(--border);
+        }
+
+        .project-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--surface);
+            overflow: hidden;
+        }
+
+        .project-card {
+            background: var(--surface);
+            border: none;
+            border-bottom: 1px solid var(--border);
+            border-left: 3px solid transparent;
+            border-radius: 0;
+            padding: 1rem 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            transition: background-color .15s, border-left-color .15s;
+        }
+        .project-card:last-child {
+            border-bottom: none;
+        }
+        .project-card:hover {
+            background: var(--bg-secondary);
+            border-left-color: var(--accent);
+            box-shadow: none;
+        }
+
+        .project-card-main {
+            flex: 1 1 300px;
+            min-width: 0;
+        }
+        .project-card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .project-card-title .badge-public {
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 3px;
+            background: rgba(16,185,129,.12);
+            color: #10b981;
+            text-transform: uppercase;
+        }
+        .project-card-desc {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.2rem;
+        }
+        .project-card-meta {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-bottom: 0;
+        }
+        .project-card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+        .project-card-actions .btn-sm {
+            flex: 0 0 auto;
+            padding: 0.44rem 0.85rem;
+            font-size: 0.76rem;
+            font-weight: 600;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            transition: background .15s, transform .1s;
+            text-align: center;
+        }
+        .btn-open {
+            background: var(--accent);
+            color: #fff;
+        }
+        .btn-open:hover { background: var(--accent-hover); transform: translateY(-1px); }
+        .btn-rename {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border) !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+        }
+        .btn-rename:hover {
+            border-color: var(--accent) !important;
+            color: var(--accent);
+        }
+        .btn-delete {
+            background: rgba(239,68,68,.1);
+            color: #f87171;
+            border: 1px solid rgba(239,68,68,.2) !important;
+        }
+        .btn-delete:hover { background: rgba(239,68,68,.2); }
+
+        .projects-login-prompt {
+            text-align: center;
+            padding: 5rem 1rem;
+        }
+        .projects-login-prompt h2 { margin-bottom: 0.5rem; }
+        .projects-login-prompt p { color: var(--text-secondary); margin-bottom: 1.5rem; }
+
+        /* Loading spinner */
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            padding: 3rem;
+        }
+        .loading-spinner::after {
+            content: '';
+            width: 32px; height: 32px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin .6s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER (same as index.html) -->
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <path d="M2 15h10"></path>
+                    <path d="m9 18 3-3-3-3"></path>
+                </svg>
+                Circuitify
+            </a>
+
+            <nav class="nav-links" aria-label="Main Navigation">
+                <a href="../index.html">Home</a>
+                <a href="simulator.html">Simulator</a>
+                <a href="projects.html" class="active">My Projects</a>
+                <a href="user-profile.html">Community</a>
+                <a href="components.html">Components</a>
+                <a href="examples.html">Examples</a>
+                <a href="documentation.html">Docs</a>
+                <a href="about.html">About</a>
+            </nav>
+
+            <div class="nav-actions">
+
+
+                <!-- Sign In (shown when logged out) -->
+                <a href="#" id="auth-sign-in-btn" class="btn btn-outline">Sign In</a>
+
+                <!-- User menu (shown when logged in) -->
+                <div id="auth-user-menu-btn" class="auth-user-menu hidden">
+                    <button class="auth-avatar-btn">
+                        <span class="auth-avatar-circle" id="auth-user-initials">?</span>
+                        <span class="auth-user-name">Account</span>
+                    </button>
+                    <div id="auth-user-dropdown" class="auth-dropdown hidden">
+                        <div class="auth-dropdown-header">
+                            <div class="auth-email" id="auth-user-email">—</div>
+                        </div>
+                        <a href="user-profile.html" id="auth-view-profile-link">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            Profile & Dashboard
+                        </a>
+                        <a href="projects.html" id="auth-my-projects-link">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+                            My Projects
+                        </a>
+                        <div class="auth-dropdown-divider"></div>
+                        <button id="auth-logout-btn" class="logout-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                            Sign Out
+                        </button>
+                    </div>
+                </div>
+
+                <button class="btn-icon mobile-menu-btn" aria-label="Menu">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Login prompt (shown when not signed in) -->
+        <div id="projects-login-prompt" class="projects-login-prompt hidden">
+            <h2>Sign in to view your projects</h2>
+            <p>Save your circuits to the cloud and access them from anywhere.</p>
+            <a href="#" id="projects-signin-btn" class="btn btn-primary">Sign In</a>
+        </div>
+
+        <!-- Projects content (shown when signed in) -->
+        <div id="projects-content" class="projects-page hidden">
+            <div class="projects-header">
+                <h1>My Projects</h1>
+                <div style="display:flex;gap:0.75rem;align-items:center;">
+                    <a href="user-profile.html?tab=community" class="btn btn-outline" style="font-size:0.85rem;display:inline-flex;align-items:center;gap:6px;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        Find Creators
+                    </a>
+                    <a href="simulator.html" class="btn btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v16m8-8H4"/></svg>
+                        New Circuit
+                    </a>
+                </div>
+            </div>
+
+            <div id="projects-loading" class="loading-spinner"></div>
+
+            <div id="projects-empty" class="projects-empty hidden">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+                </svg>
+                <h3>No projects yet</h3>
+                <p style="margin-top:0.5rem;">Open the simulator, build a circuit, and use <strong>Cloud Save</strong> to save it here.</p>
+            </div>
+
+            <div id="projects-grid" class="project-grid"></div>
+        </div>
+    </main>
+
+    <!-- RENAME PROJECT MODAL -->
+    <div id="rename-project-modal" class="auth-modal-overlay hidden">
+        <div class="auth-modal-card" style="max-width:420px;">
+            <button id="rename-modal-close" class="close-btn">&times;</button>
+            <h2 style="font-size:1.2rem; margin-bottom:0.25rem;">Rename Project</h2>
+            <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:1.1rem;">Enter a new name for this saved circuit.</p>
+            <form id="rename-project-form" class="auth-form">
+                <div>
+                    <label for="rename-project-name">Project Name</label>
+                    <input id="rename-project-name" type="text" maxlength="80" required placeholder="e.g. 4-Bit Full Adder">
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:0.6rem;margin-top:0.25rem;">
+                    <button type="button" id="btn-cancel-rename" class="btn btn-outline" style="padding:0.5rem 0.9rem;font-size:0.84rem;">Cancel</button>
+                    <button type="submit" id="btn-save-rename" class="btn btn-primary" style="padding:0.5rem 1rem;font-size:0.84rem;">Save Name</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- AUTH MODAL -->
+    <div id="auth-modal" class="auth-modal-overlay hidden">
+        <div class="auth-modal-card">
+            <button id="auth-modal-close" class="close-btn">&times;</button>
+            <h2 style="font-size:1.25rem; margin-bottom:0.25rem;">Welcome to Circuitify</h2>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">Sign in to save circuits to the cloud and access them anywhere.</p>
+            <div class="auth-tabs">
+                <button id="auth-tab-signin" class="active">Sign In</button>
+                <button id="auth-tab-signup">Sign Up</button>
+            </div>
+            <div id="auth-error" class="auth-msg auth-msg-error hidden"></div>
+            <div id="auth-success" class="auth-msg auth-msg-success hidden"></div>
+            <form id="auth-form-signin" class="auth-form">
+                <div><label for="auth-signin-email">Email</label><input id="auth-signin-email" type="email" placeholder="you@example.com" required></div>
+                <div><label for="auth-signin-password">Password</label><input id="auth-signin-password" type="password" placeholder="••••••••" required></div>
+                <button type="submit" class="btn-submit">Sign In</button>
+            </form>
+            <form id="auth-form-signup" class="auth-form hidden">
+                <div><label for="auth-signup-email">Email</label><input id="auth-signup-email" type="email" placeholder="you@example.com" required></div>
+                <div><label for="auth-signup-password">Password</label><input id="auth-signup-password" type="password" placeholder="Min 6 characters" required></div>
+                <div><label for="auth-signup-confirm">Confirm Password</label><input id="auth-signup-confirm" type="password" placeholder="••••••••" required></div>
+                <button type="submit" class="btn-submit">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <a href="../index.html" class="logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <path d="M2 15h10"></path>
+                        <path d="m9 18 3-3-3-3"></path>
+                    </svg>
+                    Circuitify
+                </a>
+                <p>An open, visual platform for simulating and learning digital logic circuits directly in your browser.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Product</h4>
+                <ul>
+                    <li><a href="simulator.html">Simulator</a></li>
+                    <li><a href="components.html">Components</a></li>
+                    <li><a href="examples.html">Examples</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="user-profile.html">Dashboard</a></li>
+                    <li><a href="documentation.html">Documentation</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Project</h4>
+                <ul>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="#" data-auth-action="signin">Sign In</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 Circuitify Project. Inspired by the community, built for learners.
+        </div>
+    </footer>
+
+    <script src="../js/global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase/env.local.js"></script>
+    <script src="../js/supabase/supabase-config.js"></script>
+    <script src="../js/supabase/auth.js"></script>
+    <script src="../js/supabase/project.js"></script>
+
+    <script>
+    (async function() {
+        const loginPrompt = document.getElementById('projects-login-prompt');
+        const content = document.getElementById('projects-content');
+        const loading = document.getElementById('projects-loading');
+        const emptyMsg = document.getElementById('projects-empty');
+        const grid = document.getElementById('projects-grid');
+        const signinBtn = document.getElementById('projects-signin-btn');
+
+        signinBtn?.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.CircuitFlowAuth?.openAuthModal('signin');
+        });
+
+        let isFetching = false;
+        let pendingRefetch = false;
+        let renderDebounceTimer = null;
+
+        function queueRender(delay = 30) {
+            if (renderDebounceTimer) clearTimeout(renderDebounceTimer);
+            renderDebounceTimer = setTimeout(renderProjects, delay);
+        }
+
+        function drawCards(circuits) {
+            loading.classList.add('hidden');
+            loading.style.setProperty('display', 'none', 'important');
+            grid.innerHTML = '';
+
+            if (!circuits || !circuits.length) {
+                emptyMsg.classList.remove('hidden');
+                emptyMsg.style.removeProperty('display');
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            emptyMsg.style.setProperty('display', 'none', 'important');
+
+            const seenIds = new Set();
+            const uniqueCircuits = circuits.filter(c => {
+                if (!c.id || seenIds.has(c.id)) return false;
+                seenIds.add(c.id);
+                return true;
+            });
+
+            const editIcon = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>`;
+            const globeIcon = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`;
+            const lockIcon = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
+
+            uniqueCircuits.forEach(c => {
+                const card = document.createElement('div');
+                card.className = 'project-card';
+                const date = new Date(c.updated_at || c.created_at).toLocaleDateString('en-US', {
+                    year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+                });
+                card.innerHTML = `
+                    <div class="project-card-main">
+                        <div class="project-card-title">
+                            ${escHtml(c.name)}
+                            ${c.is_public ? '<span class="badge-public">public</span>' : ''}
+                        </div>
+                        <div class="project-card-desc">${escHtml(c.description || 'No description')}</div>
+                        <div class="project-card-meta">Last updated: ${date}</div>
+                    </div>
+                    <div class="project-card-actions">
+                        <button class="btn-sm btn-open" data-id="${c.id}">Open in Simulator</button>
+                        <button class="btn-sm btn-rename" data-id="${c.id}">${editIcon}<span>Rename</span></button>
+                        <button class="btn-sm btn-toggle-vis" data-id="${c.id}" style="display:inline-flex;align-items:center;justify-content:center;gap:0.35rem;background:var(--bg-secondary);color:var(--text-primary);border:1px solid var(--border);">${c.is_public ? `${lockIcon}<span>Make Private</span>` : `${globeIcon}<span>Make Public</span>`}</button>
+                        <button class="btn-sm btn-delete" data-id="${c.id}">Delete</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+
+                // Open in simulator (lazy-loads circuit_data on click if summary-only)
+                card.querySelector('.btn-open').addEventListener('click', async (e) => {
+                    const btn = e.currentTarget;
+                    let circuitRow = c;
+                    if (!circuitRow.circuit_data) {
+                        btn.disabled = true;
+                        btn.textContent = 'Opening...';
+                        circuitRow = await window.CircuitFlowProject?.loadCircuit(c.id);
+                        if (!circuitRow) {
+                            btn.disabled = false;
+                            btn.textContent = 'Open in Simulator';
+                            return;
+                        }
+                    }
+                    const circuitData = typeof circuitRow.circuit_data === 'string'
+                        ? JSON.parse(circuitRow.circuit_data)
+                        : circuitRow.circuit_data;
+                    const payload = {
+                        cloudId: circuitRow.id,
+                        name: circuitRow.name,
+                        description: circuitRow.description || '',
+                        isPublic: !!circuitRow.is_public,
+                        components: circuitData?.components || [],
+                        wires: circuitData?.wires || []
+                    };
+                    try {
+                        sessionStorage.setItem('circuitflow_load_circuit', JSON.stringify(payload));
+                        localStorage.setItem('circuitflow_load_circuit', JSON.stringify(payload));
+                    } catch(err) { console.warn('Storage error', err); }
+                    window.location.href = 'simulator.html?cloud_project=' + c.id;
+                });
+
+                // Rename project
+                card.querySelector('.btn-rename')?.addEventListener('click', () => {
+                    openRenameModal(c);
+                });
+
+                // Toggle public / private
+                card.querySelector('.btn-toggle-vis')?.addEventListener('click', async (e) => {
+                    const btn = e.currentTarget;
+                    btn.disabled = true;
+                    const newStatus = !c.is_public;
+                    const res = await window.CircuitFlowProject?.toggleCircuitPublic(c.id, newStatus);
+                    if (res) {
+                        c.is_public = newStatus;
+                        queueRender(20);
+                    } else {
+                        btn.disabled = false;
+                    }
+                });
+
+                // Delete
+                card.querySelector('.btn-delete').addEventListener('click', async () => {
+                    const confirmed = window.CircuitFlowAuth?.showConfirmModal
+                        ? await window.CircuitFlowAuth.showConfirmModal({
+                            title: 'Delete Circuit',
+                            message: `Permanently delete "${c.name}"? This action cannot be undone.`,
+                            confirmText: 'Delete',
+                            danger: true
+                        })
+                        : confirm('Delete "' + c.name + '"? This cannot be undone.');
+                    if (!confirmed) return;
+                    const ok = await window.CircuitFlowProject.deleteCircuit(c.id);
+                    if (ok) card.remove();
+                    if (!grid.children.length) {
+                        emptyMsg.classList.remove('hidden');
+                        emptyMsg.style.removeProperty('display');
+                    }
+                });
+            });
+        }
+
+        async function renderProjects() {
+            let user = window.CircuitFlowAuth?.getCurrentUser();
+            if (!user) {
+                const client = window.supaClient || window.getSupabaseClient?.();
+                if (client?.auth) {
+                    try {
+                        const { data } = await client.auth.getSession();
+                        user = data?.session?.user || null;
+                    } catch (_) {}
+                }
+            }
+            if (!user) {
+                loginPrompt.classList.remove('hidden');
+                loginPrompt.style.removeProperty('display');
+                content.classList.add('hidden');
+                content.style.setProperty('display', 'none', 'important');
+                return;
+            }
+
+            loginPrompt.classList.add('hidden');
+            loginPrompt.style.setProperty('display', 'none', 'important');
+            content.classList.remove('hidden');
+            content.style.removeProperty('display');
+
+            // Render instant cached snapshot while fetching fresh metadata
+            const cached = window.CircuitFlowProject?.getCachedCircuits?.(user.id);
+            if (cached && !grid.children.length) {
+                drawCards(cached);
+            } else if (!grid.children.length) {
+                loading.classList.remove('hidden');
+                loading.style.removeProperty('display');
+                emptyMsg.classList.add('hidden');
+                emptyMsg.style.setProperty('display', 'none', 'important');
+            }
+
+            if (isFetching) {
+                pendingRefetch = true;
+                return;
+            }
+            isFetching = true;
+            pendingRefetch = false;
+
+            let circuits = [];
+            try {
+                circuits = await window.CircuitFlowProject.listMyCircuits({ summaryOnly: true });
+            } catch (err) {
+                console.error('[projects] listMyCircuits error:', err);
+            } finally {
+                isFetching = false;
+            }
+
+            drawCards(circuits);
+
+            if (pendingRefetch) {
+                pendingRefetch = false;
+                queueRender(0);
+            }
+        }
+
+        const renameModal = document.getElementById('rename-project-modal');
+        const renameForm = document.getElementById('rename-project-form');
+        const renameInput = document.getElementById('rename-project-name');
+        const renameCloseBtn = document.getElementById('rename-modal-close');
+        const renameCancelBtn = document.getElementById('btn-cancel-rename');
+        const renameSaveBtn = document.getElementById('btn-save-rename');
+        let renamingCircuit = null;
+
+        function openRenameModal(circuit) {
+            if (!renameModal || !circuit) return;
+            renamingCircuit = circuit;
+            if (renameInput) {
+                renameInput.value = circuit.name || '';
+                renameModal.classList.remove('hidden');
+                setTimeout(() => {
+                    renameInput.focus();
+                    renameInput.select();
+                }, 40);
+            }
+        }
+
+        function closeRenameModal() {
+            renamingCircuit = null;
+            renameModal?.classList.add('hidden');
+        }
+
+        renameCloseBtn?.addEventListener('click', closeRenameModal);
+        renameCancelBtn?.addEventListener('click', closeRenameModal);
+        renameModal?.addEventListener('click', (e) => {
+            if (e.target === renameModal) closeRenameModal();
+        });
+
+        renameForm?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!renamingCircuit) return;
+            const nextName = (renameInput?.value || '').trim();
+            if (!nextName || nextName === renamingCircuit.name) {
+                closeRenameModal();
+                return;
+            }
+            if (renameSaveBtn) {
+                renameSaveBtn.disabled = true;
+                renameSaveBtn.textContent = 'Saving...';
+            }
+            try {
+                const updated = await window.CircuitFlowProject?.updateCircuit(renamingCircuit.id, { name: nextName });
+                if (updated) {
+                    renamingCircuit.name = nextName;
+                    closeRenameModal();
+                    queueRender(20);
+                }
+            } finally {
+                if (renameSaveBtn) {
+                    renameSaveBtn.disabled = false;
+                    renameSaveBtn.textContent = 'Save Name';
+                }
+            }
+        });
+
+        function escHtml(s) {
+            const d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        // Listen to client auth changes safely
+        function attachAuthListener() {
+            const client = window.supaClient || window.getSupabaseClient?.();
+            if (client?.auth) {
+                client.auth.onAuthStateChange((event, session) => {
+                    if (event === 'INITIAL_SESSION') {
+                        if (session?.user && !loginPrompt.classList.contains('hidden')) {
+                            queueRender(0);
+                        }
+                        return;
+                    }
+                    queueRender(20);
+                });
+            } else {
+                setTimeout(attachAuthListener, 100);
+            }
+        }
+        attachAuthListener();
+
+        // Initial render immediately
+        queueRender(0);
+    })();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circuitify | Interactive Tutorials & Logic Guides</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <style>
+        .tutorial-hero {
+            text-align: center;
+            padding: 3.5rem 1.5rem 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .tutorial-hero h1 {
+            font-size: 2.25rem;
+            margin-bottom: 0.75rem;
+            font-weight: 700;
+        }
+        .tutorial-hero p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .tutorial-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 1.5rem 1.5rem 5rem;
+        }
+
+        .tutorial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .tutorial-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent);
+            border-radius: 4px;
+            padding: 1.45rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform .15s, border-color .15s, box-shadow .15s;
+        }
+        .tutorial-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            box-shadow: var(--shadow-md);
+        }
+
+        .tutorial-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 3px 8px;
+            border-radius: 3px;
+            margin-bottom: 0.75rem;
+            background: rgba(16, 185, 129, 0.12);
+            color: #10b981;
+        }
+
+        .tutorial-card h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .tutorial-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 1.25rem;
+        }
+
+        .tutorial-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+        .tutorial-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <path d="M2 15h10"></path>
+                    <path d="m9 18 3-3-3-3"></path>
+                </svg>
+                Circuitify
+            </a>
+            <nav class="nav-links" aria-label="Main Navigation">
+                <a href="../index.html">Home</a>
+                <a href="simulator.html">Simulator</a>
+                <a href="projects.html" id="nav-link-projects" class="auth-nav-projects hidden">My Projects</a>
+                <a href="tutorial.html" class="active">Tutorials</a>
+                <a href="components.html">Components</a>
+                <a href="examples.html">Examples</a>
+                <a href="documentation.html">Docs</a>
+                <a href="about.html">About</a>
+            </nav>
+            <div class="nav-actions">
+
+
+                <!-- Sign In (shown when logged out) -->
+                <a href="#" id="auth-sign-in-btn" class="btn btn-outline" style="font-size: 0.85rem; padding: 0.5rem 1rem;">Sign In</a>
+
+                <!-- User profile menu (shown when logged in) -->
+                <div id="auth-user-menu-btn" class="auth-user-menu hidden">
+                    <button class="auth-avatar-btn">
+                        <span class="auth-avatar-circle" id="auth-user-initials">?</span>
+                        <span class="auth-user-name">Account</span>
+                    </button>
+                    <div id="auth-user-dropdown" class="auth-dropdown hidden">
+                        <div class="auth-dropdown-header">
+                            <div class="auth-title">Logged In As</div>
+                            <div class="auth-email" id="auth-user-email">—</div>
+                        </div>
+                        <button id="auth-view-profile-btn" class="auth-view-profile-btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            Account Profile
+                        </button>
+                        <a href="projects.html" id="auth-my-projects-link">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
+                            </svg>
+                            My Projects
+                        </a>
+                        <a href="simulator.html">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                            </svg>
+                            Open Simulator
+                        </a>
+                        <div class="auth-dropdown-divider"></div>
+                        <button id="auth-logout-btn" class="logout-item auth-logout-btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
+                            </svg>
+                            Sign Out
+                        </button>
+                    </div>
+                </div>
+
+                <a href="simulator.html" class="btn btn-primary" style="font-size: 0.85rem; padding: 0.5rem 1rem;">
+                    Simulator
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="tutorial-hero">
+            <h1>Interactive <span class="text-accent">Tutorials</span></h1>
+            <p>Step-by-step visual lessons designed to guide you from fundamental logic gates to complex combinational circuits and arithmetic hardware.</p>
+        </section>
+
+        <section class="tutorial-container">
+            <div class="tutorial-grid">
+                <!-- Module 1 -->
+                <div class="tutorial-card">
+                    <div>
+                        <span class="tutorial-badge">Module 1 · Fundamentals</span>
+                        <h3>Binary Logic & Truth Tables</h3>
+                        <p>Learn how HIGH (1) and LOW (0) voltage levels represent boolean true/false states. Understand truth tables and input-output mapping.</p>
+                    </div>
+                    <div class="tutorial-card-footer">
+                        <span class="tutorial-meta">5 min read · Beginner</span>
+                        <a href="simulator.html?example=andGate" class="btn btn-outline" style="font-size:0.78rem;padding:0.4rem 0.85rem;">Try in Sim</a>
+                    </div>
+                </div>
+
+                <!-- Module 2 -->
+                <div class="tutorial-card">
+                    <div>
+                        <span class="tutorial-badge">Module 2 · Primary Gates</span>
+                        <h3>AND, OR & NOT Inverter</h3>
+                        <p>Master the 3 core building blocks of digital computing. See how conditions combine with AND, branches work with OR, and signals invert with NOT.</p>
+                    </div>
+                    <div class="tutorial-card-footer">
+                        <span class="tutorial-meta">7 min read · Beginner</span>
+                        <a href="examples.html" class="btn btn-outline" style="font-size:0.78rem;padding:0.4rem 0.85rem;">View Examples</a>
+                    </div>
+                </div>
+
+                <!-- Module 3 -->
+                <div class="tutorial-card">
+                    <div>
+                        <span class="tutorial-badge">Module 3 · Universal Logic</span>
+                        <h3>NAND & NOR Universal Logic</h3>
+                        <p>Discover why NAND and NOR gates are called universal. Learn how any boolean logic expression can be built exclusively from NAND gates.</p>
+                    </div>
+                    <div class="tutorial-card-footer">
+                        <span class="tutorial-meta">10 min read · Intermediate</span>
+                        <a href="simulator.html" class="btn btn-outline" style="font-size:0.78rem;padding:0.4rem 0.85rem;">Open Simulator</a>
+                    </div>
+                </div>
+
+                <!-- Module 4 -->
+                <div class="tutorial-card">
+                    <div>
+                        <span class="tutorial-badge">Module 4 · Arithmetic</span>
+                        <h3>Half Adders & Full Adders</h3>
+                        <p>Build the core unit of a computer CPU ALU. Understand how XOR produces the Sum bit and AND produces the Carry-Out bit for binary addition.</p>
+                    </div>
+                    <div class="tutorial-card-footer">
+                        <span class="tutorial-meta">12 min read · Intermediate</span>
+                        <a href="examples.html?id=half_adder" class="btn btn-outline" style="font-size:0.78rem;padding:0.4rem 0.85rem;">Inspect Schematics</a>
+                    </div>
+                </div>
+
+                <!-- Module 5 -->
+                <div class="tutorial-card">
+                    <div>
+                        <span class="tutorial-badge">Module 5 · Selection</span>
+                        <h3>Multiplexers (MUX) & Demux</h3>
+                        <p>Explore digital routing switches. Learn how binary select pins choose which input signal passes through to the single output line.</p>
+                    </div>
+                    <div class="tutorial-card-footer">
+                        <span class="tutorial-meta">8 min read · Intermediate</span>
+                        <a href="examples.html?id=mux_2to1" class="btn btn-outline" style="font-size:0.78rem;padding:0.4rem 0.85rem;">Launch MUX</a>
+                    </div>
+                </div>
+
+                <!-- Module 6 -->
+                <div class="tutorial-card">
+                    <div>
+                        <span class="tutorial-badge">Module 6 · Memory</span>
+                        <h3>SR Latches & Flip-Flops</h3>
+                        <p>Transition from combinational circuits to sequential logic. See how feedback loops store a single bit of state across clock cycles.</p>
+                    </div>
+                    <div class="tutorial-card-footer">
+                        <span class="tutorial-meta">15 min read · Advanced</span>
+                        <a href="simulator.html" class="btn btn-outline" style="font-size:0.78rem;padding:0.4rem 0.85rem;">Build Memory</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- AUTH MODAL -->
+    <div id="auth-modal" class="auth-modal-overlay hidden">
+        <div class="auth-modal-card">
+            <button id="auth-modal-close" class="close-btn">&times;</button>
+            <h2 style="font-size:1.25rem; margin-bottom:0.25rem;">Welcome to Circuitify</h2>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">Sign in to save circuits to Supabase cloud database.</p>
+            <div class="auth-tabs">
+                <button id="auth-tab-signin" class="active">Sign In</button>
+                <button id="auth-tab-signup">Sign Up</button>
+            </div>
+            <div id="auth-error" class="auth-msg auth-msg-error hidden"></div>
+            <div id="auth-success" class="auth-msg auth-msg-success hidden"></div>
+            <form id="auth-form-signin" class="auth-form">
+                <div><label for="auth-signin-email">Email</label><input id="auth-signin-email" type="email" placeholder="you@example.com" required></div>
+                <div><label for="auth-signin-password">Password</label><input id="auth-signin-password" type="password" placeholder="••••••••" required></div>
+                <button type="submit" class="btn-submit">Sign In</button>
+            </form>
+            <form id="auth-form-signup" class="auth-form hidden">
+                <div><label for="auth-signup-email">Email</label><input id="auth-signup-email" type="email" placeholder="you@example.com" required></div>
+                <div><label for="auth-signup-password">Password</label><input id="auth-signup-password" type="password" placeholder="Min 6 characters" required></div>
+                <div><label for="auth-signup-confirm">Confirm Password</label><input id="auth-signup-confirm" type="password" placeholder="••••••••" required></div>
+                <button type="submit" class="btn-submit">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <a href="../index.html" class="logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <path d="M2 15h10"></path>
+                        <path d="m9 18 3-3-3-3"></path>
+                    </svg>
+                    Circuitify
+                </a>
+                <p>An open, visual platform for simulating and learning digital logic circuits directly in your browser.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Product</h4>
+                <ul>
+                    <li><a href="simulator.html">Simulator</a></li>
+                    <li><a href="projects.html">My Projects</a></li>
+                    <li><a href="components.html">Components</a></li>
+                    <li><a href="examples.html">Examples</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="tutorial.html">Tutorials</a></li>
+                    <li><a href="documentation.html">Documentation</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Project</h4>
+                <ul>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="#" data-auth-action="signin">Sign In</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 Circuitify Project. Inspired by the community, built for learners.
+        </div>
+    </footer>
+
+    <script src="../js/global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase/env.local.js"></script>
+    <script src="../js/supabase/supabase-config.js"></script>
+    <script src="../js/supabase/project.js"></script>
+    <script src="../js/supabase/auth.js"></script>
+</body>
+
+</html>

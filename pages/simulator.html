@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circuitify | Digital Logic Circuit Simulator</title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('circuitflow_theme') || localStorage.getItem('circuitflow_sim_theme') || 'light';
+                var effective = saved === 'system'
+                    ? ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light')
+                    : saved;
+                document.documentElement.setAttribute('data-theme', effective);
+                document.documentElement.classList.toggle('dark', effective === 'dark');
+            } catch (_) {}
+        })();
+    </script>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                            800: '#065f46',
+                            900: '#064e3b',
+                            950: '#022c22',
+                        },
+                        dark: {
+                            800: '#1e293b',
+                            850: '#172033',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Simulator Custom Stylesheet -->
+    <link rel="stylesheet" href="../css/simulator.css">
+    <link rel="stylesheet" href="../css/auth.css">
+</head>
+
+<body class="bg-dark-950 text-slate-200 h-screen w-screen flex flex-col antialiased select-none">
+
+    <!-- TOP TOOLBAR -->
+    <header
+        class="h-14 bg-dark-900 border-b border-slate-800 px-4 flex items-center justify-between z-30 shrink-0 gap-3">
+        <!-- Logo & Title -->
+        <div class="flex items-center gap-3 shrink-0">
+            <a href="../index.html" class="flex items-center gap-2.5 group" title="Return to Circuitify Home">
+                <div
+                    class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center shadow-md shadow-emerald-500/20 group-hover:scale-105 transition transform">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2.4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-sm font-bold text-white tracking-wide flex items-center gap-2">
+                        Circuitify <span
+                            class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold uppercase tracking-wider">Lab</span>
+                    </h1>
+                </div>
+            </a>
+        </div>
+
+        <!-- File Navigation & Operations Group (flat studio toolbar with hairline dividers) -->
+        <div class="file-ops-group flex items-center gap-1 shrink-0">
+            <button id="btn-new" title="New Circuit Tab"
+                class="px-2.5 py-1.5 rounded-md text-xs font-medium hover:bg-slate-800 text-slate-200 hover:text-white transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>New</span>
+            </button>
+
+            <button id="btn-open" title="Open Circuit JSON File"
+                class="px-2.5 py-1.5 rounded-md text-xs font-medium hover:bg-slate-800 text-slate-200 hover:text-white transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z" />
+                </svg>
+                <span>Import</span>
+            </button>
+
+            <button id="btn-examples-library" title="Try One or Multiple Built-in Example Circuits"
+                class="px-2.5 py-1.5 rounded text-xs font-medium hover:bg-slate-800 text-slate-200 hover:text-white transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+                <span>Examples</span>
+            </button>
+
+            <button id="btn-save" title="Export Circuit JSON File"
+                class="px-2.5 py-1.5 rounded text-xs font-medium hover:bg-slate-800 text-slate-200 hover:text-white transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                </svg>
+                <span>Export</span>
+            </button>
+
+            <button id="btn-edit-project" title="Edit Project Name, Description & Visibility"
+                class="auth-signed-in-only hidden px-2.5 py-1.5 rounded text-xs font-medium hover:bg-slate-800 text-slate-200 hover:text-white transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                </svg>
+                <span>Edit Project</span>
+            </button>
+
+            <button id="btn-cloud-save" title="Save Project to Cloud (Ctrl+S)"
+                class="auth-signed-in-only hidden px-3 py-1.5 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 shadow-sm shadow-emerald-600/25">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+                <span id="btn-cloud-save-label">Save Project</span>
+            </button>
+
+            <span class="sim-toolbar-sep h-5 w-px bg-slate-800 mx-1"></span>
+
+            <button id="btn-export-img" title="Export High-Resolution PNG Snapshot"
+                class="px-3 py-1.5 rounded-md text-xs font-semibold bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-300 border border-emerald-500/30 transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>Export PNG</span>
+            </button>
+        </div>
+
+        <!-- Simulation Clock & Engine Controls Group -->
+        <div
+            class="sim-controls-bar flex items-center gap-1.5 px-2.5 border-x border-slate-800 shrink-0">
+            <!-- Play / Pause Button -->
+            <button id="btn-play-pause"
+                class="px-3 py-1.5 rounded-md text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-2 shadow-sm shadow-emerald-600/30">
+                <span id="play-status-dot" class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                <span id="play-btn-label">Running</span>
+            </button>
+
+            <!-- Step Simulation -->
+            <button id="btn-step" title="Execute Single Simulation Tick Step"
+                class="px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+                </svg>
+                <span>Step</span>
+            </button>
+
+            <!-- Speed Frequency Slider -->
+            <div class="sim-speed-box flex items-center gap-2 px-2 py-0.5 border-l border-slate-800">
+                <span class="text-[11px] text-slate-400 font-medium">Speed:</span>
+                <input id="slider-speed" type="range" min="1" max="30" value="10"
+                    class="w-16 accent-emerald-500 cursor-pointer">
+                <span id="speed-value"
+                    class="text-xs font-mono text-emerald-400 w-9 text-right font-semibold">10Hz</span>
+            </div>
+
+            <!-- Reset Logic State -->
+            <button id="btn-reset-sim" title="Reset Circuit Simulation State"
+                class="px-2 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-rose-400 hover:bg-rose-950/20 transition flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Reset</span>
+            </button>
+        </div>
+
+        <!-- Canvas Tools & Quick Actions -->
+        <div class="flex items-center gap-1.5 shrink-0">
+            <!-- Undo / Redo Group -->
+            <div class="undo-redo-group flex items-center">
+                <button id="btn-undo" title="Undo (Ctrl+Z)"
+                    class="p-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded-md transition disabled:opacity-30">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                    </svg>
+                </button>
+                <button id="btn-redo" title="Redo (Ctrl+Y)"
+                    class="p-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded-md transition disabled:opacity-30">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 10H11a8 8 0 00-8 8v2m18-10l-6 6m6-6l-6-6" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Grid Snap Toggle -->
+            <button id="btn-toggle-grid" title="Toggle Grid Snapping"
+                class="px-2.5 py-1.5 rounded-md text-xs font-medium hover:bg-slate-800 text-emerald-400 transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                </svg>
+                <span>Grid</span>
+            </button>
+
+            <!-- Clear Canvas -->
+            <button id="btn-clear-canvas" title="Clear All Workspace Components"
+                class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-rose-950/35 hover:bg-rose-900/55 text-rose-300 border border-rose-500/25 transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                <span>Clear</span>
+            </button>
+
+
+
+            <!-- Universal Theme Switcher (System / Dark / Light for guests & users) -->
+            <div id="sim-theme-mount" class="relative shrink-0"></div>
+
+            <!-- Auth: Sign In (visible when logged out) -->
+            <a href="#" id="auth-sign-in-btn"
+                class="px-3 py-1.5 rounded-md text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <span>Sign In</span>
+            </a>
+
+            <!-- Auth: User Menu (visible when logged in) -->
+            <div id="auth-user-menu-btn" class="auth-user-menu hidden relative" style="z-index:100;">
+                <button class="auth-avatar-btn">
+                    <span class="auth-avatar-circle" id="auth-user-initials">?</span>
+                    <span class="auth-user-name">Account</span>
+                </button>
+                <div id="auth-user-dropdown" class="auth-dropdown hidden"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE LAYOUT -->
+    <div class="flex-1 flex overflow-hidden relative">
+
+        <!-- LEFT SIDEBAR: COMPONENT PALETTE (CLEAN ESSENTIAL SET) -->
+        <aside class="w-72 bg-dark-900 border-r border-slate-800 flex flex-col z-20 shrink-0">
+            <!-- Sidebar Header & Search -->
+            <div class="p-3 border-b border-slate-800">
+                <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Component Palette</div>
+                <div class="relative">
+                    <input id="input-search-components" type="text" placeholder="Search gates, inputs, outputs..."
+                        class="w-full bg-slate-950 text-slate-200 placeholder-slate-500 text-xs rounded-lg px-3 py-2 border border-slate-800 focus:outline-none focus:border-emerald-500/60 pl-8 transition">
+                    <svg class="w-4 h-4 text-slate-500 absolute left-2.5 top-2.5" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Scrollable Component Categories -->
+            <div id="palette-container" class="flex-1 overflow-y-auto p-3 space-y-4">
+
+                <!-- Inputs & Sources Category -->
+                <div class="palette-category">
+                    <div class="flex items-center justify-between text-xs font-medium text-emerald-400 mb-2">
+                        <span>INPUTS & SOURCES</span>
+                        <span class="text-[10px] text-slate-500">Drag or Click</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="component-drag-card p-2 rounded-lg bg-slate-800/80 border border-slate-700/80 cursor-pointer flex flex-col items-center gap-1.5"
+                            data-comp-type="SWITCH" draggable="true">
+                            <div
+                                class="w-8 h-8 rounded bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-xs">
+                                SW</div>
+                            <span class="text-[11px] font-medium text-slate-300">Toggle Switch</span>
+                        </div>
+                        <div class="component-drag-card p-2 rounded-lg bg-slate-800/80 border border-slate-700/80 cursor-pointer flex flex-col items-center gap-1.5"
+                            data-comp-type="BUTTON" draggable="true">
+                            <div
+                                class="w-8 h-8 rounded bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-xs">
+                                BTN</div>
+                            <span class="text-[11px] font-medium text-slate-300">Push Button</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Logic Gates Category -->
+                <div class="palette-category">
+                    <div class="flex items-center justify-between text-xs font-medium text-emerald-400 mb-2">
+                        <span>LOGIC GATES</span>
+                        <span class="text-[10px] text-slate-500">Drag or Click</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="component-drag-card p-2 rounded-lg bg-slate-800/80 border border-slate-700/80 cursor-pointer flex flex-col items-center gap-1.5"
+                            data-comp-type="AND" draggable="true" title="AND Logic Gate">
+                            <div class="gate-icon-box w-10 h-8 rounded-lg flex items-center justify-center">
+                                <svg class="gate-symbol-svg" viewBox="0 0 36 24" width="34" height="22">
+                                    <path d="M 2 7 L 10 7 M 2 17 L 10 17" />
+                                    <path d="M 26 12 L 34 12" />
+                                    <path d="M 10 3 L 18 3 C 23.5 3 26 7 26 12 C 26 17 23.5 21 18 21 L 10 21 Z" />
+                                </svg>
+                            </div>
+                            <span class="text-[11px] font-medium text-slate-300">AND Gate</span>
+                        </div>
+                        <div class="component-drag-card p-2 rounded-lg bg-slate-800/80 border border-slate-700/80 cursor-pointer flex flex-col items-center gap-1.5"
+                            data-comp-type="OR" draggable="true" title="OR Logic Gate">
+                            <div class="gate-icon-box w-10 h-8 rounded-lg flex items-center justify-center">
+                                <svg class="gate-symbol-svg" viewBox="0 0 36 24" width="34" height="22">
+                                    <path d="M 2 7 L 11.5 7 M 2 17 L 11.5 17" />
+                                    <path d="M 26 12 L 34 12" />
+                                    <path d="M 9 3 Q 17 3 26 12 Q 17 21 9 21 Q 13.5 12 9 3 Z" />
+                                </svg>
+                            </div>
+                            <span class="text-[11px] font-medium text-slate-300">OR Gate</span>
+                        </div>
+                        <div class="component-drag-card p-2 rounded-lg bg-slate-800/80 border border-slate-700/80 cursor-pointer flex flex-col items-center gap-1.5"
+                            data-comp-type="NOT" draggable="true" title="NOT Inverter Gate">
+                            <div class="gate-icon-box w-10 h-8 rounded-lg flex items-center justify-center">
+                                <svg class="gate-symbol-svg" viewBox="0 0 36 24" width="34" height="22">
+                                    <path d="M 2 12 L 9 12" />
+                                    <path d="M 27 12 L 34 12" />
+                                    <path d="M 9 4 L 22 12 L 9 20 Z" />
+                                    <circle cx="24.5" cy="12" r="2.5" />
+                                </svg>
+                            </div>
+                            <span class="text-[11px] font-medium text-slate-300">NOT Inverter</span>
+                        </div>
+                        <div class="component-drag-card p-2 rounded-lg bg-slate-800/80 border border-slate-700/80 cursor-pointer flex flex-col items-center gap-1.5"
+                            data-comp-type="NAND" draggable="true" title="NAND Logic Gate">
+                            <div class="gate-icon-box w-10 h-8 rounded-lg flex items-center justify-center">
+                                <svg class="gate-symbol-svg" viewBox="0 0 36 24" width="34" height="22">
+                                    <path d="M 2 7 L 8 7 M 2 17 L 8 17" />
+                                    <path d="M 27.5 12 L 34 12" />
+                                    <path d="M 8 3 L 15 3 C 20.5 3 22.5 7 22.5 12 C 22.5 17 20.5 21 15 21 L 8 21 Z" />
+                                    <circle cx="25" cy="12" r="2.5" />
+                                </svg>
+                            </div>
+                            <span class="text-[11px] font-medium text-slate-300">NAND Gate</span>
+                        </div>
+                        <div class="component-drag-card p-2 rounded-lg bg-slate-800/80 border border-slate-700/80 cursor-pointer flex flex-col items-center gap-1.5"
+                            data-comp-type="NOR" draggable="true" title="NOR Logic Gate">
+                            <div class="gate-icon-box w-10 h-8 rounded-lg flex items-center justify-center">
+                                <svg class="gate-symbol-svg" viewBox="0 0 36 24" width="34" height="22">
+                                    <path d="M 2 7 L 10.5 7 M 2 17 L 10.5 17" />
+                                    <path d="M 27.5 12 L 34 12" />
+                                    <path d="M 8 3 Q 15 3 22.5 12 Q 15 21 8 21 Q 12 12 8 3 Z" />
+                                    <circle cx="25" cy="12" r="2.5" />
+                                </svg>
+                            </div>
+                            <span class="text-[11px] font-medium text-slate-300">NOR Gate</span>
+                        </div>
+                        <div class="component-drag-card p-2 rounded-lg bg-slate-800/80 border border-slate-700/80 cursor-pointer flex flex-col items-center gap-1.5"
+                            data-comp-type="XOR" draggable="true" title="XOR Logic Gate">
+                            <div class="gate-icon-box w-10 h-8 rounded-lg flex items-center justify-center">
+                                <svg class="gate-symbol-svg" viewBox="0 0 36 24" width="34" height="22">
+                                    <path d="M 2 7 L 5 7 M 2 17 L 5 17" />
+                                    <path d="M 5 3 Q 9 12 5 21" fill="none" />
+                                    <path d="M 8 7 L 12.5 7 M 8 17 L 12.5 17" />
+                                    <path d="M 26 12 L 34 12" />
+                                    <path d="M 10 3 Q 17.5 3 26 12 Q 17.5 21 10 21 Q 14 12 10 3 Z" />
+                                </svg>
+                            </div>
+                            <span class="text-[11px] font-medium text-slate-300">XOR Gate</span>
+                        </div>
+                        <div class="component-drag-card p-2 rounded-lg bg-slate-800/80 border border-slate-700/80 cursor-pointer flex flex-col items-center gap-1.5"
+                            data-comp-type="XNOR" draggable="true" title="XNOR Logic Gate">
+                            <div class="gate-icon-box w-10 h-8 rounded-lg flex items-center justify-center">
+                                <svg class="gate-symbol-svg" viewBox="0 0 36 24" width="34" height="22">
+                                    <path d="M 2 7 L 5 7 M 2 17 L 5 17" />
+                                    <path d="M 5 3 Q 9 12 5 21" fill="none" />
+                                    <path d="M 8 7 L 11.5 7 M 8 17 L 11.5 17" />
+                                    <path d="M 27.5 12 L 34 12" />
+                                    <path d="M 9 3 Q 15.5 3 22.5 12 Q 15.5 21 9 21 Q 13 12 9 3 Z" />
+                                    <circle cx="25" cy="12" r="2.5" />
+                                </svg>
+                            </div>
+                            <span class="text-[11px] font-medium text-slate-300">XNOR Gate</span>
+                        </div>
+                        <div class="component-drag-card p-2 rounded-lg bg-slate-800/80 border border-slate-700/80 cursor-pointer flex flex-col items-center gap-1.5"
+                            data-comp-type="BUFFER" draggable="true" title="Buffer Gate">
+                            <div class="gate-icon-box w-10 h-8 rounded-lg flex items-center justify-center">
+                                <svg class="gate-symbol-svg" viewBox="0 0 36 24" width="34" height="22">
+                                    <path d="M 2 12 L 10 12" />
+                                    <path d="M 25 12 L 34 12" />
+                                    <path d="M 10 4 L 25 12 L 10 20 Z" />
+                                </svg>
+                            </div>
+                            <span class="text-[11px] font-medium text-slate-300">Buffer</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Multiplexers Category -->
+                <div class="palette-category">
+                    <div class="flex items-center justify-between text-xs font-medium text-emerald-400 mb-2">
+                        <span>MUX &amp; DEMUX</span>
+                        <span class="text-[10px] text-slate-500">Drag or Click</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="component-drag-card p-2 rounded-lg bg-slate-800/80 border border-slate-700/80 cursor-pointer flex flex-col items-center gap-1.5"
+                            data-comp-type="MUX" draggable="true" title="2-to-1 Multiplexer (MUX)">
+                            <div class="gate-icon-box w-10 h-8 rounded-lg flex items-center justify-center">
+                                <svg class="gate-symbol-svg" viewBox="0 0 36 24" width="34" height="22">
+                                    <path d="M 2 6 L 10 6 M 2 12 L 10 12 M 2 18 L 10 18" />
+                                    <path d="M 26 12 L 34 12" />
+                                    <path d="M 10 3 L 26 7 L 26 17 L 10 21 Z" />
+                                </svg>
+                            </div>
+                            <span class="text-[11px] font-medium text-slate-300">2:1 MUX</span>
+                        </div>
+                        <div class="component-drag-card p-2 rounded-lg bg-slate-800/80 border border-slate-700/80 cursor-pointer flex flex-col items-center gap-1.5"
+                            data-comp-type="DEMUX" draggable="true" title="1-to-2 Demultiplexer (DEMUX)">
+                            <div class="gate-icon-box w-10 h-8 rounded-lg flex items-center justify-center">
+                                <svg class="gate-symbol-svg" viewBox="0 0 36 24" width="34" height="22">
+                                    <path d="M 2 8 L 10 8 M 2 16 L 10 16" />
+                                    <path d="M 26 7 L 34 7 M 26 17 L 34 17" />
+                                    <path d="M 10 7 L 26 3 L 26 21 L 10 17 Z" />
+                                </svg>
+                            </div>
+                            <span class="text-[11px] font-medium text-slate-300">1:2 DEMUX</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Outputs Category -->
+                <div class="palette-category">
+                    <div class="flex items-center justify-between text-xs font-medium text-emerald-400 mb-2">
+                        <span>OUTPUTS</span>
+                        <span class="text-[10px] text-slate-500">Drag or Click</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="component-drag-card p-2 rounded-lg bg-slate-800/80 border border-slate-700/80 cursor-pointer flex flex-col items-center gap-1.5"
+                            data-comp-type="LED" draggable="true">
+                            <div
+                                class="w-8 h-8 rounded-full bg-emerald-500/20 border-2 border-emerald-500 flex items-center justify-center text-emerald-400">
+                                <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
+                            </div>
+                            <span class="text-[11px] font-medium text-slate-300">LED Light</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Annotation Category -->
+                <div class="palette-category">
+                    <div class="flex items-center justify-between text-xs font-medium text-emerald-400 mb-2">
+                        <span>ANNOTATION</span>
+                        <span class="text-[10px] text-slate-500">Document</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <!-- Text Label -->
+                        <div class="component-drag-card p-2 rounded-lg bg-slate-800/80 border border-slate-700/80 cursor-pointer flex flex-col items-center gap-1.5"
+                            data-comp-type="TEXT" draggable="true" title="Text Label Annotation">
+                            <div
+                                class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-sm">
+                                Aa
+                            </div>
+                            <span class="text-[11px] font-medium text-slate-300 text-center">Text</span>
+                        </div>
+                        <!-- Note Box / Sticky Note -->
+                        <div class="component-drag-card p-2 rounded-lg bg-slate-800/80 border border-slate-700/80 cursor-pointer flex flex-col items-center gap-1.5"
+                            data-comp-type="NOTE_BOX" draggable="true" title="Sticky Note Box with Text">
+                            <div
+                                class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                            </div>
+                            <span class="text-[11px] font-medium text-slate-300 text-center">Note Box</span>
+                        </div>
+                        <!-- Section Frame -->
+                        <div class="component-drag-card p-2 rounded-lg bg-slate-800/80 border border-slate-700/80 cursor-pointer flex flex-col items-center gap-1.5"
+                            data-comp-type="SECTION_FRAME" draggable="true" title="Grouping Section Frame">
+                            <div
+                                class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+                                </svg>
+                            </div>
+                            <span class="text-[11px] font-medium text-slate-300 text-center">Frame</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- CENTER CANVAS WORKSPACE (WITH MULTI-FILE TAB BAR) -->
+        <main class="flex-1 h-full relative overflow-hidden bg-dark-950 flex flex-col">
+            <!-- Top Tab Bar for Multi-File Editing -->
+            <div id="tab-bar" class="tab-bar-container"></div>
+
+            <!-- Canvas Viewport Relative Container -->
+            <div class="flex-1 relative overflow-hidden">
+                <!-- Floating Canvas Toolbar Controls (Top Left Floating) -->
+                <div
+                    class="absolute top-4 left-4 z-10 flex items-center gap-2 glass-panel p-1.5 rounded-xl border border-slate-800 shadow-xl">
+                    <button id="btn-zoom-in" title="Zoom In"
+                        class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+                        </svg>
+                    </button>
+                    <span id="zoom-label"
+                        class="text-xs font-mono font-medium text-emerald-400 min-w-[42px] text-center">100%</span>
+                    <button id="btn-zoom-out" title="Zoom Out"
+                        class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM13 10H7" />
+                        </svg>
+                    </button>
+                    <button id="btn-zoom-fit" title="Zoom to Fit Circuit"
+                        class="px-2 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition border-l border-slate-800 ml-1">
+                        Fit All
+                    </button>
+                </div>
+
+                <!-- Quick Keyboard Shortcuts Modal Trigger -->
+                <div class="absolute top-4 right-4 z-10">
+                    <button id="btn-open-shortcuts"
+                        class="glass-panel px-3 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:text-emerald-400 border border-slate-800 transition flex items-center gap-1.5 shadow-xl">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                        </svg>
+                        <span>Shortcuts</span>
+                    </button>
+                </div>
+
+                <!-- Main Interactive HTML5 Canvas -->
+                <canvas id="sim-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+                <!-- Floating Bottom Status Bar -->
+                <div
+                    class="absolute bottom-3 left-4 right-4 z-10 flex items-center justify-between glass-panel px-4 py-2 rounded-xl text-xs text-slate-400 border border-slate-800/80 pointer-events-none">
+                    <div id="canvas-status-text" class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span>Ready. Drag gates from palette, connect ports with wires, hold Ctrl to pan canvas.</span>
+                    </div>
+                    <div class="flex items-center gap-4 font-mono text-[11px]">
+                        <div>Components: <span id="stat-comp-count" class="text-slate-200 font-bold">0</span></div>
+                        <div>Wires: <span id="stat-wire-count" class="text-slate-200 font-bold">0</span></div>
+                        <div>Ticks/s: <span id="stat-fps" class="text-emerald-400 font-bold">10</span></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- RIGHT SIDEBAR: INSPECTOR & TRUTH TABLE -->
+        <aside class="w-80 bg-dark-900 border-l border-slate-800 flex flex-col z-20 shrink-0">
+            <!-- Sidebar Tabs (Clean Underline Navigation) -->
+            <div class="sidebar-tabs-bar flex border-b border-slate-800 px-3 gap-4">
+                <button id="tab-btn-props"
+                    class="flex-1 py-2.5 text-xs font-semibold text-emerald-400 border-b-2 border-emerald-500 -mb-px text-center transition">
+                    Properties
+                </button>
+                <button id="tab-btn-truth"
+                    class="flex-1 py-2.5 text-xs font-semibold text-slate-400 border-b-2 border-transparent hover:text-slate-200 -mb-px text-center transition">
+                    Truth Table
+                </button>
+            </div>
+
+            <!-- Tab Content: Properties Panel -->
+            <div id="tab-content-props" class="flex-1 overflow-y-auto p-4 space-y-4">
+                <div id="no-selection-msg" class="text-center py-12 text-slate-500 text-xs">
+                    <svg class="w-12 h-12 mx-auto text-slate-700 mb-3" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+                    </svg>
+                    <p class="font-medium">No Component Selected</p>
+                    <p class="text-[11px] mt-1 text-slate-600">Click a component on the canvas to inspect its
+                        parameters, flip states, or modify settings.</p>
+                </div>
+
+                <div id="selection-details" class="hidden space-y-4">
+                    <!-- Header Title -->
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                        <div>
+                            <span id="prop-type-badge"
+                                class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 uppercase tracking-wider">GATE</span>
+                            <h3 id="prop-comp-title" class="text-sm font-bold text-white mt-1">AND Gate</h3>
+                        </div>
+                        <span id="prop-comp-id" class="text-[10px] font-mono text-slate-500">#comp_123</span>
+                    </div>
+
+                    <!-- Label Input -->
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Custom Label</label>
+                        <input id="prop-input-label" type="text" placeholder="e.g. Main Gate"
+                            class="w-full bg-slate-950 text-slate-200 text-xs rounded-lg px-3 py-2 border border-slate-800 focus:outline-none focus:border-emerald-500 transition">
+                    </div>
+
+                    <!-- Input Port Count Config (for multi-input gates) -->
+                    <div id="prop-inputs-config" class="hidden">
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Number of Inputs</label>
+                        <select id="prop-select-inputs"
+                            class="w-full bg-slate-950 text-slate-200 text-xs rounded-lg px-3 py-2 border border-slate-800 focus:outline-none focus:border-emerald-500 transition">
+                            <option value="2">2 Inputs</option>
+                            <option value="3">3 Inputs</option>
+                            <option value="4">4 Inputs</option>
+                        </select>
+                    </div>
+
+                    <!-- MUX / DEMUX Input & Output Points Config -->
+                    <div id="prop-mux-demux-config" class="hidden space-y-2.5">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="prop-input-points" class="block text-xs font-medium text-slate-400 mb-1">Input Points</label>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" id="btn-dec-inputs" title="Decrease input points (min 1)"
+                                        class="pin-step-btn w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-sm flex items-center justify-center transition disabled:opacity-40 disabled:cursor-not-allowed">&minus;</button>
+                                    <input id="prop-input-points" type="number" min="1" max="16" step="1" value="3"
+                                        class="w-full bg-slate-950 text-slate-200 text-xs text-center font-mono rounded-lg px-2 py-1.5 border border-slate-800 focus:outline-none focus:border-emerald-500 transition">
+                                    <button type="button" id="btn-inc-inputs" title="Increase input points (max 16)"
+                                        class="pin-step-btn w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-sm flex items-center justify-center transition disabled:opacity-40 disabled:cursor-not-allowed">+</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="prop-output-points" class="block text-xs font-medium text-slate-400 mb-1">Output Points</label>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" id="btn-dec-outputs" title="Decrease output points (min 1)"
+                                        class="pin-step-btn w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-sm flex items-center justify-center transition disabled:opacity-40 disabled:cursor-not-allowed">&minus;</button>
+                                    <input id="prop-output-points" type="number" min="1" max="16" step="1" value="1"
+                                        class="w-full bg-slate-950 text-slate-200 text-xs text-center font-mono rounded-lg px-2 py-1.5 border border-slate-800 focus:outline-none focus:border-emerald-500 transition">
+                                    <button type="button" id="btn-inc-outputs" title="Increase output points (max 16)"
+                                        class="pin-step-btn w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-sm flex items-center justify-center transition disabled:opacity-40 disabled:cursor-not-allowed">+</button>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-[10px] text-slate-500 leading-snug">
+                            Minimum 1 input and 1 output point required (cannot be 0).
+                        </p>
+                    </div>
+
+                    <!-- Clock Frequency Config -->
+                    <div id="prop-clock-config" class="hidden">
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Clock Frequency (Hz)</label>
+                        <input id="prop-input-freq" type="number" min="1" max="20" value="2"
+                            class="w-full bg-slate-950 text-slate-200 text-xs rounded-lg px-3 py-2 border border-slate-800 focus:outline-none focus:border-emerald-500 transition">
+                    </div>
+
+                    <!-- Toggle State Action (for Switch) -->
+                    <div id="prop-toggle-config" class="hidden">
+                        <button id="btn-prop-toggle-state"
+                            class="w-full py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-lg shadow-emerald-600/20">
+                            Toggle State (ON / OFF)
+                        </button>
+                    </div>
+
+                    <!-- Annotation Configuration (for TEXT, NOTE_BOX, SECTION_FRAME) -->
+                    <div id="prop-annotation-config" class="hidden space-y-3.5 pt-1">
+                        <!-- Multi-line Text or Description -->
+                        <div>
+                            <label id="prop-annot-text-label" class="block text-xs font-medium text-slate-400 mb-1">Text
+                                Content</label>
+                            <textarea id="prop-annot-text" rows="3" placeholder="Enter text or note..."
+                                class="w-full bg-slate-950 text-slate-200 text-xs rounded-lg p-2.5 border border-slate-800 focus:outline-none focus:border-emerald-500 font-sans resize-y transition"></textarea>
+                        </div>
+
+                        <!-- Font Size Selector (for TEXT) -->
+                        <div id="prop-annot-fontsize-wrapper">
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Font Size</label>
+                            <select id="prop-annot-fontsize"
+                                class="w-full bg-slate-950 text-slate-200 text-xs rounded-lg px-3 py-2 border border-slate-800 focus:outline-none focus:border-emerald-500 transition">
+                                <option value="12">12px — Caption</option>
+                                <option value="15">15px — Normal Text</option>
+                                <option value="20">20px — Subtitle</option>
+                                <option value="26">26px — Section Header</option>
+                                <option value="36">36px — Title Banner</option>
+                            </select>
+                        </div>
+
+                        <!-- Box Dimensions (for NOTE_BOX & SECTION_FRAME) -->
+                        <div id="prop-annot-size-wrapper" class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1">Width (px)</label>
+                                <input id="prop-annot-width" type="number" min="80" max="1600" step="10"
+                                    class="w-full bg-slate-950 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 border border-slate-800 focus:outline-none focus:border-emerald-500 transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1">Height (px)</label>
+                                <input id="prop-annot-height" type="number" min="40" max="1600" step="10"
+                                    class="w-full bg-slate-950 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 border border-slate-800 focus:outline-none focus:border-emerald-500 transition">
+                            </div>
+                        </div>
+
+                        <!-- Color Themes / Swatches -->
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Color Palette</label>
+                            <div class="flex items-center gap-2 flex-wrap" id="annot-color-palette">
+                                <button type="button"
+                                    class="annot-color-btn w-6 h-6 rounded-full border-2 border-transparent transition transform hover:scale-110 active:scale-95"
+                                    data-color="#f59e0b" style="background:#f59e0b;" title="Amber Gold"></button>
+                                <button type="button"
+                                    class="annot-color-btn w-6 h-6 rounded-full border-2 border-transparent transition transform hover:scale-110 active:scale-95"
+                                    data-color="#10b981" style="background:#10b981;" title="Emerald Green"></button>
+                                <button type="button"
+                                    class="annot-color-btn w-6 h-6 rounded-full border-2 border-transparent transition transform hover:scale-110 active:scale-95"
+                                    data-color="#0ea5e9" style="background:#0ea5e9;" title="Sky Blue"></button>
+                                <button type="button"
+                                    class="annot-color-btn w-6 h-6 rounded-full border-2 border-transparent transition transform hover:scale-110 active:scale-95"
+                                    data-color="#6366f1" style="background:#6366f1;" title="Indigo / Violet"></button>
+                                <button type="button"
+                                    class="annot-color-btn w-6 h-6 rounded-full border-2 border-transparent transition transform hover:scale-110 active:scale-95"
+                                    data-color="#ec4899" style="background:#ec4899;" title="Pink Rose"></button>
+                                <button type="button"
+                                    class="annot-color-btn w-6 h-6 rounded-full border-2 border-transparent transition transform hover:scale-110 active:scale-95"
+                                    data-color="#64748b" style="background:#64748b;" title="Slate Gray"></button>
+                                <button type="button"
+                                    class="annot-color-btn w-6 h-6 rounded-full border-2 border-transparent transition transform hover:scale-110 active:scale-95"
+                                    data-color="#e2e8f0" style="background:#e2e8f0;" title="Clean White"></button>
+                                <!-- Custom HTML5 Color Picker -->
+                                <label
+                                    class="w-6 h-6 rounded-full border border-slate-700 overflow-hidden cursor-pointer flex items-center justify-center hover:border-emerald-400 transition"
+                                    title="Custom Hex Color">
+                                    <input id="prop-annot-custom-color" type="color" value="#f59e0b"
+                                        class="opacity-0 w-0 h-0 pointer-events-none">
+                                    <span class="text-[10px] text-slate-400 font-bold leading-none">+</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pins & Signal Values Monitor -->
+                    <div id="prop-ports-wrapper">
+                        <label class="block text-xs font-medium text-slate-400 mb-2">Ports Signal Monitor</label>
+                        <div id="prop-pins-list" class="space-y-1.5 font-mono text-xs">
+                            <!-- Injected dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Component Quick Actions -->
+                    <div class="pt-4 border-t border-slate-800 space-y-2">
+                        <button id="btn-prop-rotate"
+                            class="w-full py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            <span>Rotate 90° (R)</span>
+                        </button>
+                        <button id="btn-prop-duplicate"
+                            class="w-full py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                            <span>Duplicate (Ctrl+D)</span>
+                        </button>
+                        <button id="btn-prop-delete"
+                            class="w-full py-2 rounded-lg text-xs font-medium bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-500/30 transition flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            <span>Delete Component (Del)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Wire Details (when wire/cable is selected) -->
+                <div id="wire-details" class="hidden space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                        <div>
+                            <span
+                                class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 uppercase tracking-wider">CABLE</span>
+                            <h3 class="text-sm font-bold text-white mt-1">Connection Wire</h3>
+                        </div>
+                        <span id="prop-wire-id" class="text-[10px] font-mono text-slate-500">#wire_123</span>
+                    </div>
+
+                    <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800 space-y-2 text-xs">
+                        <div class="flex justify-between items-center"><span class="text-slate-400">Signal
+                                State:</span><span id="prop-wire-val"
+                                class="font-mono text-emerald-400 font-bold px-2 py-0.5 rounded bg-emerald-500/10">LOW
+                                (0)</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">Source:</span><span
+                                id="prop-wire-from" class="font-mono text-slate-300 text-[11px]">-</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">Destination:</span><span
+                                id="prop-wire-to" class="font-mono text-slate-300 text-[11px]">-</span></div>
+                    </div>
+
+                    <button id="btn-prop-delete-wire"
+                        class="w-full py-2 rounded-lg text-xs font-medium bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-500/30 transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        <span>Delete Cable (Del)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab Content: Live Truth Table Generator -->
+            <div id="tab-content-truth" class="flex-1 overflow-y-auto p-4 hidden space-y-3">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <h3 class="text-xs font-bold text-white uppercase tracking-wider">Truth Table Generator</h3>
+                    <button id="btn-refresh-truth"
+                        class="text-[11px] text-emerald-400 hover:underline">Re-Calculate</button>
+                </div>
+
+                <!-- Scope toggle: Entire Circuit vs Selected Gate -->
+                <div class="flex items-center border-b border-slate-800 gap-3 text-xs">
+                    <button id="btn-truth-mode-circuit"
+                        class="flex-1 py-2 font-semibold text-emerald-400 border-b-2 border-emerald-500 -mb-px text-center transition">Entire
+                        Circuit</button>
+                    <button id="btn-truth-mode-gate"
+                        class="flex-1 py-2 font-semibold text-slate-400 border-b-2 border-transparent hover:text-slate-200 -mb-px text-center transition">Selected
+                        Gate</button>
+                </div>
+
+                <p id="truth-desc" class="text-[11px] text-slate-400">Evaluates active combinational inputs and output
+                    combinations live.</p>
+
+                <div id="truth-table-container" class="overflow-x-auto rounded-lg border border-slate-800 hidden">
+                    <!-- Selected Gate truth table rendered dynamically -->
+                    <table class="w-full text-center border-collapse text-xs">
+                        <thead id="truth-thead" class="bg-slate-950 text-slate-400 font-mono">
+                            <!-- Headers -->
+                        </thead>
+                        <tbody id="truth-tbody" class="divide-y divide-slate-800 font-mono">
+                            <!-- Rows -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Per-Circuit Separate Truth Tables (Entire Circuit mode) -->
+                <div id="truth-multi-container" class="space-y-3"></div>
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- MODALS & TOAST NOTIFICATIONS -->
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div id="modal-shortcuts"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden">
+        <div class="glass-panel w-full max-w-md rounded-2xl p-6 border border-slate-800 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                <h3 class="text-base font-bold text-white">Keyboard Shortcuts & Canvas Navigation</h3>
+                <button class="modal-close text-slate-400 hover:text-white">&times;</button>
+            </div>
+            <div class="space-y-2 text-xs">
+                <div class="shortcut-row flex justify-between items-center py-1.5 border-b border-slate-800/60"><span
+                        class="shortcut-label text-slate-400">Pan
+                        Canvas</span><span
+                        class="shortcut-key font-mono text-emerald-400 bg-slate-900 px-2 py-0.5 rounded">Ctrl +
+                        Drag / Space + Drag</span></div>
+                <div class="shortcut-row flex justify-between items-center py-1.5 border-b border-slate-800/60"><span
+                        class="shortcut-label text-slate-400">Zoom
+                        Canvas</span><span
+                        class="shortcut-key font-mono text-emerald-400 bg-slate-900 px-2 py-0.5 rounded">Mouse
+                        Wheel Scroll</span></div>
+                <div class="shortcut-row flex justify-between items-center py-1.5 border-b border-slate-800/60"><span
+                        class="shortcut-label text-slate-400">Select
+                        Cable / Wire</span><span
+                        class="shortcut-key font-mono text-emerald-400 bg-slate-900 px-2 py-0.5 rounded">Click on
+                        Cable</span></div>
+                <div class="shortcut-row flex justify-between items-center py-1.5 border-b border-slate-800/60"><span
+                        class="shortcut-label text-slate-400">Delete
+                        Component or Cable</span><span
+                        class="shortcut-key font-mono text-emerald-400 bg-slate-900 px-2 py-0.5 rounded">Delete /
+                        Backspace</span>
+                </div>
+                <div class="shortcut-row flex justify-between items-center py-1.5 border-b border-slate-800/60"><span
+                        class="shortcut-label text-slate-400">Copy
+                        Component(s)</span><span
+                        class="shortcut-key font-mono text-emerald-400 bg-slate-900 px-2 py-0.5 rounded">Ctrl + C</span>
+                </div>
+                <div class="shortcut-row flex justify-between items-center py-1.5 border-b border-slate-800/60"><span
+                        class="shortcut-label text-slate-400">Paste
+                        Component(s)</span><span
+                        class="shortcut-key font-mono text-emerald-400 bg-slate-900 px-2 py-0.5 rounded">Ctrl + V</span>
+                </div>
+                <div class="shortcut-row flex justify-between items-center py-1.5 border-b border-slate-800/60"><span
+                        class="shortcut-label text-slate-400">Duplicate Selection</span><span
+                        class="shortcut-key font-mono text-emerald-400 bg-slate-900 px-2 py-0.5 rounded">Ctrl + D</span>
+                </div>
+                <div class="shortcut-row flex justify-between items-center py-1.5 border-b border-slate-800/60"><span
+                        class="shortcut-label text-slate-400">Rotate
+                        Component</span><span
+                        class="shortcut-key font-mono text-emerald-400 bg-slate-900 px-2 py-0.5 rounded">R</span></div>
+                <div class="shortcut-row flex justify-between items-center py-1.5 border-b border-slate-800/60"><span
+                        class="shortcut-label text-slate-400">Undo /
+                        Redo</span><span
+                        class="shortcut-key font-mono text-emerald-400 bg-slate-900 px-2 py-0.5 rounded">Ctrl + Z /
+                        Ctrl + Y</span></div>
+                <div class="shortcut-row flex justify-between items-center py-1.5 border-b border-slate-800/60"><span
+                        class="shortcut-label text-slate-400">New
+                        Circuit Tab</span><span
+                        class="shortcut-key font-mono text-emerald-400 bg-slate-900 px-2 py-0.5 rounded">Ctrl + N</span>
+                </div>
+                <div class="shortcut-row flex justify-between items-center py-1.5"><span
+                        class="shortcut-label text-slate-400">Cancel Wire / Selection</span><span
+                        class="shortcut-key font-mono text-emerald-400 bg-slate-900 px-2 py-0.5 rounded">Escape</span>
+                </div>
+            </div>
+            <button
+                class="modal-close w-full py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 transition">Got
+                It</button>
+        </div>
+    </div>
+
+    <!-- Save / Export File Modal -->
+    <div id="modal-save"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden">
+        <div class="glass-panel w-full max-w-lg rounded-2xl p-6 border border-slate-800 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                <h3 class="text-base font-bold text-white">Save Circuit File</h3>
+                <button class="modal-close text-slate-400 hover:text-white">&times;</button>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Circuit File Name</label>
+                <input id="save-filename-input" type="text" value="my_circuit.circuit"
+                    class="w-full bg-slate-950 text-slate-200 text-xs rounded-lg px-3 py-2 border border-slate-800 focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">JSON Preview</label>
+                <textarea id="save-json-preview" readonly
+                    class="w-full h-36 bg-slate-950 font-mono text-[11px] text-emerald-400 p-3 rounded-lg border border-slate-800 focus:outline-none resize-none"></textarea>
+            </div>
+            <div class="flex gap-2">
+                <button id="btn-copy-json"
+                    class="flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">Copy
+                    JSON</button>
+                <button id="btn-download-file"
+                    class="flex-1 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 transition shadow-lg shadow-emerald-600/30">Download
+                    .circuit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Open / Import File Modal (Supports Opening Multiple Files) -->
+    <div id="modal-open"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden">
+        <div class="glass-panel w-full max-w-lg rounded-2xl p-6 border border-slate-800 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                <h3 class="text-base font-bold text-white">Import Circuit File(s)</h3>
+                <button class="modal-close text-slate-400 hover:text-white">&times;</button>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Upload File (.circuit or .json)</label>
+                <p class="text-[11px] text-slate-500 mb-2">You can select multiple files at once — each will open in its
+                    own tab.</p>
+                <input id="file-input-element" type="file" multiple accept=".circuit,.json"
+                    class="block w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-500/20 file:text-emerald-400 hover:file:bg-emerald-500/30 cursor-pointer">
+            </div>
+            <div class="text-center text-xs text-slate-500">OR Paste Raw JSON</div>
+            <div>
+                <textarea id="open-json-textarea" placeholder="Paste circuit JSON here..."
+                    class="w-full h-28 bg-slate-950 font-mono text-[11px] text-slate-300 p-3 rounded-lg border border-slate-800 focus:outline-none resize-none"></textarea>
+            </div>
+            <button id="btn-confirm-load-json"
+                class="w-full py-2.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 transition shadow-lg shadow-emerald-600/30">Load
+                Circuit into Tab</button>
+        </div>
+    </div>
+
+    <!-- Cloud Save / Edit Project Modal -->
+    <div id="modal-cloud-project"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden">
+        <div class="glass-panel w-full max-w-md rounded-md p-6 border border-slate-800 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                <div>
+                    <h3 id="cloud-project-modal-title" class="text-base font-bold text-white">Save Project to Cloud</h3>
+                    <p id="cloud-project-modal-status" class="text-[11px] text-slate-400 mt-0.5">Store this schematic directly in your Circuitify account.</p>
+                </div>
+                <button class="modal-close text-slate-400 hover:text-white">&times;</button>
+            </div>
+            <form id="form-cloud-project" class="space-y-4">
+                <div>
+                    <label for="cloud-proj-name" class="block text-xs font-medium text-slate-400 mb-1">Project Name</label>
+                    <input id="cloud-proj-name" type="text" maxlength="80" required placeholder="e.g. 4-to-1 Multiplexer"
+                        class="w-full bg-slate-950 text-slate-200 text-xs rounded px-3 py-2 border border-slate-800 focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label for="cloud-proj-desc" class="block text-xs font-medium text-slate-400 mb-1">Description (Optional)</label>
+                    <textarea id="cloud-proj-desc" rows="3" maxlength="400" placeholder="Describe what this circuit does..."
+                        class="w-full bg-slate-950 text-slate-200 text-xs rounded px-3 py-2 border border-slate-800 focus:outline-none focus:border-emerald-500 resize-none"></textarea>
+                </div>
+                <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer select-none">
+                    <input id="cloud-proj-public" type="checkbox" class="accent-emerald-500 w-3.5 h-3.5 rounded">
+                    <span>Make Public (visible on your Community profile)</span>
+                </label>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+                    <button type="button" id="btn-cloud-save-new"
+                        class="hidden px-3 py-2 rounded text-xs font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">Save as New</button>
+                    <button type="submit" id="btn-cloud-save-submit"
+                        class="px-4 py-2 rounded text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 transition">Save Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Built-in Examples Multi-Picker Modal -->
+    <div id="modal-examples"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden">
+        <div class="glass-panel w-full max-w-2xl rounded-md p-6 border border-slate-800 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                <div>
+                    <h3 class="text-base font-bold text-white">Try Built-in Examples</h3>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Check one or multiple example circuits and launch them into tabs or place them together on your canvas.</p>
+                </div>
+                <button class="modal-close text-slate-400 hover:text-white">&times;</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <input id="examples-modal-search" type="text" placeholder="Filter examples (e.g. Adder, MUX, Latch)..."
+                    class="flex-1 min-w-[200px] bg-slate-950 text-slate-200 text-xs rounded px-3 py-2 border border-slate-800 focus:outline-none focus:border-emerald-500">
+                <button type="button" id="btn-examples-select-all"
+                    class="px-2.5 py-2 rounded text-xs font-medium bg-slate-800 text-slate-200 hover:bg-slate-700 transition">Select All</button>
+                <button type="button" id="btn-examples-clear-all"
+                    class="px-2.5 py-2 rounded text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Clear</button>
+                <span id="examples-modal-selected-count" class="text-xs font-semibold text-emerald-400 px-1">0 selected</span>
+            </div>
+
+            <div id="examples-modal-list"
+                class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1">
+                <!-- Populated dynamically by editor.js -->
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-800">
+                <button type="button" id="btn-examples-append-canvas"
+                    class="px-3.5 py-2 rounded text-xs font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition disabled:opacity-40"
+                    disabled>Place on Current Canvas</button>
+                <button type="button" id="btn-examples-open-tabs"
+                    class="px-4 py-2 rounded text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 transition disabled:opacity-40"
+                    disabled>Open in Separate Tabs</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-12 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- AUTH MODAL (Unified Polished Styling) -->
+    <div id="auth-modal" class="auth-modal-overlay hidden">
+        <div class="auth-modal-card">
+            <button id="auth-modal-close" class="close-btn">&times;</button>
+            <div class="auth-header">
+                <h2>Welcome to Circuitify</h2>
+                <p>Sign in to save circuits to the cloud and access them anywhere.</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button id="auth-tab-signin" class="active">Sign In</button>
+                <button id="auth-tab-signup">Sign Up</button>
+            </div>
+
+            <div id="auth-error" class="auth-msg auth-msg-error hidden"></div>
+            <div id="auth-success" class="auth-msg auth-msg-success hidden"></div>
+
+            <form id="auth-form-signin" class="auth-form">
+                <div>
+                    <label for="auth-signin-email">Email</label>
+                    <input id="auth-signin-email" type="email" placeholder="you@example.com" required autocomplete="email">
+                </div>
+                <div>
+                    <label for="auth-signin-password">Password</label>
+                    <input id="auth-signin-password" type="password" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn-submit">Sign In</button>
+            </form>
+
+            <form id="auth-form-signup" class="auth-form hidden">
+                <div>
+                    <label for="auth-signup-email">Email</label>
+                    <input id="auth-signup-email" type="email" placeholder="you@example.com" required autocomplete="email">
+                </div>
+                <div>
+                    <label for="auth-signup-password">Password</label>
+                    <input id="auth-signup-password" type="password" placeholder="Min 6 characters" required autocomplete="new-password">
+                </div>
+                <div>
+                    <label for="auth-signup-confirm">Confirm Password</label>
+                    <input id="auth-signup-confirm" type="password" placeholder="••••••••" required autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn-submit">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Global Theme & Avatar Utilities -->
+    <script src="../js/global.js"></script>
+
+    <!-- Examples Data Library -->
+    <script src="../js/examples-data.js"></script>
+
+    <!-- Core Simulator Engine -->
+    <script src="../js/simulator/editor.js"></script>
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase/env.local.js"></script>
+    <script src="../js/supabase/supabase-config.js"></script>
+    <script src="../js/supabase/project.js"></script>
+    <script src="../js/supabase/auth.js"></script>
+</body>
+
+</html>

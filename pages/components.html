@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circuitify | Component Reference Library</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <style>
+        .comp-hero {
+            text-align: center;
+            padding: 3.5rem 1.5rem 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .comp-hero h1 {
+            font-size: 2.25rem;
+            margin-bottom: 0.75rem;
+            font-weight: 700;
+        }
+        .comp-hero p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .comp-container {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 1.5rem 1.5rem 5rem;
+        }
+
+        .comp-section-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin: 2rem 0 1rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        .comp-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 1px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .comp-card {
+            background: var(--surface);
+            border: none;
+            border-radius: 0;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: background-color .15s ease;
+        }
+        .comp-card:hover {
+            transform: none;
+            background-color: var(--bg-secondary);
+            box-shadow: inset 0 2px 0 var(--accent);
+        }
+
+        .comp-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+        .comp-tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 2px 7px;
+            border-radius: 4px;
+            background: rgba(16, 185, 129, 0.12);
+            color: #10b981;
+        }
+
+        .comp-card h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+        }
+
+        .comp-desc {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .truth-table-mini {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+            font-family: 'Fira Code', monospace;
+            margin-bottom: 1.25rem;
+            background: var(--bg-primary);
+            border-radius: 2px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .truth-table-mini th {
+            background: rgba(15, 23, 42, 0.4);
+            padding: 4px 8px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+        }
+        .truth-table-mini td {
+            padding: 3px 8px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+        .truth-table-mini tr:last-child td { border-bottom: none; }
+        .val-high { color: #10b981; font-weight: 700; }
+        .val-low { color: var(--text-muted); }
+
+        .comp-footer {
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <path d="M2 15h10"></path>
+                    <path d="m9 18 3-3-3-3"></path>
+                </svg>
+                Circuitify
+            </a>
+            <nav class="nav-links" aria-label="Main Navigation">
+                <a href="../index.html">Home</a>
+                <a href="simulator.html">Simulator</a>
+                <a href="projects.html" id="nav-link-projects" class="auth-nav-projects hidden">My Projects</a>
+                <a href="user-profile.html">Community</a>
+                <a href="components.html" class="active">Components</a>
+                <a href="examples.html">Examples</a>
+                <a href="documentation.html">Docs</a>
+                <a href="about.html">About</a>
+            </nav>
+            <div class="nav-actions">
+
+
+                <!-- Sign In (shown when logged out) -->
+                <a href="#" id="auth-sign-in-btn" class="btn btn-outline" style="font-size: 0.85rem; padding: 0.5rem 1rem;">Sign In</a>
+
+                <!-- User profile menu (shown when logged in) -->
+                <div id="auth-user-menu-btn" class="auth-user-menu hidden">
+                    <button class="auth-avatar-btn">
+                        <span class="auth-avatar-circle" id="auth-user-initials">?</span>
+                        <span class="auth-user-name">Account</span>
+                    </button>
+                    <div id="auth-user-dropdown" class="auth-dropdown hidden">
+                        <div class="auth-dropdown-header">
+                            <div class="auth-title">Logged In As</div>
+                            <div class="auth-email" id="auth-user-email">—</div>
+                        </div>
+                        <a href="user-profile.html" id="auth-view-profile-btn" class="auth-view-profile-btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            Account Profile
+                        </a>
+                        <a href="projects.html" id="auth-my-projects-link">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
+                            </svg>
+                            My Projects
+                        </a>
+                        <a href="simulator.html">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                            </svg>
+                            Open Simulator
+                        </a>
+                        <div class="auth-dropdown-divider"></div>
+                        <button id="auth-logout-btn" class="logout-item auth-logout-btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
+                            </svg>
+                            Sign Out
+                        </button>
+                    </div>
+                </div>
+
+                <a href="simulator.html" class="btn btn-primary" style="font-size: 0.85rem; padding: 0.5rem 1rem;">
+                    Simulator
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="comp-hero">
+            <h1>Component <span class="text-accent">Reference</span></h1>
+            <p>Comprehensive guide to every digital logic gate, input switch, and output visualizer available in the Circuitify simulator engine.</p>
+        </section>
+
+        <section class="comp-container">
+            <!-- INPUTS -->
+            <div class="comp-section-title">Inputs & Signal Sources</div>
+            <div class="comp-grid">
+                <div class="comp-card">
+                    <div>
+                        <div class="comp-header">
+                            <span class="comp-tag">Input Source</span>
+                            <span style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">SWITCH</span>
+                        </div>
+                        <h3>Toggle Switch</h3>
+                        <p class="comp-desc">Bistable manual switch. Click in the canvas or inspector to toggle between digital LOW (0V / 0) and HIGH (5V / 1).</p>
+                    </div>
+                    <div class="comp-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted);">1 Output Port</span>
+                        <a href="simulator.html" class="btn btn-outline" style="font-size:0.75rem;padding:0.35rem 0.75rem;">Place in Sim</a>
+                    </div>
+                </div>
+
+                <div class="comp-card">
+                    <div>
+                        <div class="comp-header">
+                            <span class="comp-tag">Input Source</span>
+                            <span style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">BUTTON</span>
+                        </div>
+                        <h3>Push Button</h3>
+                        <p class="comp-desc">Momentary tactile button. Outputs HIGH (1) only while actively held down. Returns to LOW (0) immediately on release.</p>
+                    </div>
+                    <div class="comp-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted);">1 Output Port</span>
+                        <a href="simulator.html" class="btn btn-outline" style="font-size:0.75rem;padding:0.35rem 0.75rem;">Place in Sim</a>
+                    </div>
+                </div>
+
+                <div class="comp-card">
+                    <div>
+                        <div class="comp-header">
+                            <span class="comp-tag">Clock Source</span>
+                            <span style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">CLOCK</span>
+                        </div>
+                        <h3>Clock Pulse Generator</h3>
+                        <p class="comp-desc">Oscillating square wave clock source. Automatically cycles between digital LOW (0) and HIGH (1) at configurable speeds (1Hz to 30Hz) to drive sequential logic and flip-flops.</p>
+                    </div>
+                    <div class="comp-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted);">1 Output Port</span>
+                        <a href="simulator.html" class="btn btn-outline" style="font-size:0.75rem;padding:0.35rem 0.75rem;">Place in Sim</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOGIC GATES -->
+            <div class="comp-section-title">Fundamental Logic Gates</div>
+            <div class="comp-grid">
+                <!-- AND -->
+                <div class="comp-card">
+                    <div>
+                        <div class="comp-header">
+                            <span class="comp-tag">Logic Gate</span>
+                            <span style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">Y = A · B</span>
+                        </div>
+                        <h3>AND Gate</h3>
+                        <p class="comp-desc">Outputs HIGH (1) if and only if all inputs are HIGH (1). If any input is LOW (0), the output is LOW.</p>
+                        <table class="truth-table-mini">
+                            <thead><tr><th>A</th><th>B</th><th>Out</th></tr></thead>
+                            <tbody>
+                                <tr><td class="val-low">0</td><td class="val-low">0</td><td class="val-low">0</td></tr>
+                                <tr><td class="val-low">0</td><td class="val-high">1</td><td class="val-low">0</td></tr>
+                                <tr><td class="val-high">1</td><td class="val-low">0</td><td class="val-low">0</td></tr>
+                                <tr><td class="val-high">1</td><td class="val-high">1</td><td class="val-high">1</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="comp-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted);">2-4 Inputs</span>
+                        <a href="simulator.html?example=andGate" class="btn btn-outline" style="font-size:0.75rem;padding:0.35rem 0.75rem;">Open Gate</a>
+                    </div>
+                </div>
+
+                <!-- OR -->
+                <div class="comp-card">
+                    <div>
+                        <div class="comp-header">
+                            <span class="comp-tag">Logic Gate</span>
+                            <span style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">Y = A + B</span>
+                        </div>
+                        <h3>OR Gate</h3>
+                        <p class="comp-desc">Outputs HIGH (1) if at least one of its inputs is HIGH (1). Outputs LOW (0) only when all inputs are 0.</p>
+                        <table class="truth-table-mini">
+                            <thead><tr><th>A</th><th>B</th><th>Out</th></tr></thead>
+                            <tbody>
+                                <tr><td class="val-low">0</td><td class="val-low">0</td><td class="val-low">0</td></tr>
+                                <tr><td class="val-low">0</td><td class="val-high">1</td><td class="val-high">1</td></tr>
+                                <tr><td class="val-high">1</td><td class="val-low">0</td><td class="val-high">1</td></tr>
+                                <tr><td class="val-high">1</td><td class="val-high">1</td><td class="val-high">1</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="comp-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted);">2-4 Inputs</span>
+                        <a href="simulator.html?example=orGate" class="btn btn-outline" style="font-size:0.75rem;padding:0.35rem 0.75rem;">Open Gate</a>
+                    </div>
+                </div>
+
+                <!-- NOT -->
+                <div class="comp-card">
+                    <div>
+                        <div class="comp-header">
+                            <span class="comp-tag">Logic Gate</span>
+                            <span style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">Y = A'</span>
+                        </div>
+                        <h3>NOT Inverter</h3>
+                        <p class="comp-desc">Inverts the boolean state of its single input. A LOW input becomes HIGH, and a HIGH input becomes LOW.</p>
+                        <table class="truth-table-mini">
+                            <thead><tr><th>A</th><th>Out</th></tr></thead>
+                            <tbody>
+                                <tr><td class="val-low">0</td><td class="val-high">1</td></tr>
+                                <tr><td class="val-high">1</td><td class="val-low">0</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="comp-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted);">1 Input Port</span>
+                        <a href="simulator.html?example=notGate" class="btn btn-outline" style="font-size:0.75rem;padding:0.35rem 0.75rem;">Open Gate</a>
+                    </div>
+                </div>
+
+                <!-- XOR -->
+                <div class="comp-card">
+                    <div>
+                        <div class="comp-header">
+                            <span class="comp-tag">Logic Gate</span>
+                            <span style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">Y = A ⊕ B</span>
+                        </div>
+                        <h3>XOR Gate</h3>
+                        <p class="comp-desc">Exclusive-OR gate. Outputs HIGH (1) if inputs are different. Essential for half and full binary adders.</p>
+                        <table class="truth-table-mini">
+                            <thead><tr><th>A</th><th>B</th><th>Out</th></tr></thead>
+                            <tbody>
+                                <tr><td class="val-low">0</td><td class="val-low">0</td><td class="val-low">0</td></tr>
+                                <tr><td class="val-low">0</td><td class="val-high">1</td><td class="val-high">1</td></tr>
+                                <tr><td class="val-high">1</td><td class="val-low">0</td><td class="val-high">1</td></tr>
+                                <tr><td class="val-high">1</td><td class="val-high">1</td><td class="val-low">0</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="comp-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted);">2 Inputs</span>
+                        <a href="simulator.html" class="btn btn-outline" style="font-size:0.75rem;padding:0.35rem 0.75rem;">Place in Sim</a>
+                    </div>
+                </div>
+
+                <!-- NAND -->
+                <div class="comp-card">
+                    <div>
+                        <div class="comp-header">
+                            <span class="comp-tag">Universal Gate</span>
+                            <span style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">Y = (A · B)'</span>
+                        </div>
+                        <h3>NAND Gate</h3>
+                        <p class="comp-desc">NOT-AND gate. Universal logic gate capable of implementing any boolean function without other gate types.</p>
+                        <table class="truth-table-mini">
+                            <thead><tr><th>A</th><th>B</th><th>Out</th></tr></thead>
+                            <tbody>
+                                <tr><td class="val-low">0</td><td class="val-low">0</td><td class="val-high">1</td></tr>
+                                <tr><td class="val-low">0</td><td class="val-high">1</td><td class="val-high">1</td></tr>
+                                <tr><td class="val-high">1</td><td class="val-low">0</td><td class="val-high">1</td></tr>
+                                <tr><td class="val-high">1</td><td class="val-high">1</td><td class="val-low">0</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="comp-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted);">2-4 Inputs</span>
+                        <a href="simulator.html" class="btn btn-outline" style="font-size:0.75rem;padding:0.35rem 0.75rem;">Place in Sim</a>
+                    </div>
+                </div>
+
+                <!-- NOR -->
+                <div class="comp-card">
+                    <div>
+                        <div class="comp-header">
+                            <span class="comp-tag">Universal Gate</span>
+                            <span style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">Y = (A + B)'</span>
+                        </div>
+                        <h3>NOR Gate</h3>
+                        <p class="comp-desc">NOT-OR gate. Outputs HIGH (1) only when all inputs are 0. Second universal logic gate standard.</p>
+                        <table class="truth-table-mini">
+                            <thead><tr><th>A</th><th>B</th><th>Out</th></tr></thead>
+                            <tbody>
+                                <tr><td class="val-low">0</td><td class="val-low">0</td><td class="val-high">1</td></tr>
+                                <tr><td class="val-low">0</td><td class="val-high">1</td><td class="val-low">0</td></tr>
+                                <tr><td class="val-high">1</td><td class="val-low">0</td><td class="val-low">0</td></tr>
+                                <tr><td class="val-high">1</td><td class="val-high">1</td><td class="val-low">0</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="comp-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted);">2-4 Inputs</span>
+                        <a href="simulator.html" class="btn btn-outline" style="font-size:0.75rem;padding:0.35rem 0.75rem;">Place in Sim</a>
+                    </div>
+                </div>
+
+                <!-- XNOR -->
+                <div class="comp-card">
+                    <div>
+                        <div class="comp-header">
+                            <span class="comp-tag">Logic Gate</span>
+                            <span style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">Y = (A ⊕ B)'</span>
+                        </div>
+                        <h3>XNOR Gate</h3>
+                        <p class="comp-desc">Exclusive-NOR (equivalence) gate. Outputs HIGH (1) if and only if both inputs are identical (both 0 or both 1). Vital for equality comparators.</p>
+                        <table class="truth-table-mini">
+                            <thead><tr><th>A</th><th>B</th><th>Out</th></tr></thead>
+                            <tbody>
+                                <tr><td class="val-low">0</td><td class="val-low">0</td><td class="val-high">1</td></tr>
+                                <tr><td class="val-low">0</td><td class="val-high">1</td><td class="val-low">0</td></tr>
+                                <tr><td class="val-high">1</td><td class="val-low">0</td><td class="val-low">0</td></tr>
+                                <tr><td class="val-high">1</td><td class="val-high">1</td><td class="val-high">1</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="comp-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted);">2-4 Inputs</span>
+                        <a href="simulator.html" class="btn btn-outline" style="font-size:0.75rem;padding:0.35rem 0.75rem;">Place in Sim</a>
+                    </div>
+                </div>
+
+                <!-- BUFFER -->
+                <div class="comp-card">
+                    <div>
+                        <div class="comp-header">
+                            <span class="comp-tag">Logic Buffer</span>
+                            <span style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">Y = A</span>
+                        </div>
+                        <h3>Buffer Gate</h3>
+                        <p class="comp-desc">Non-inverting digital logic driver. Passes its input signal directly to output. Used for fan-out driving, line amplification, and timing propagation delays.</p>
+                        <table class="truth-table-mini">
+                            <thead><tr><th>A</th><th>Out</th></tr></thead>
+                            <tbody>
+                                <tr><td class="val-low">0</td><td class="val-low">0</td></tr>
+                                <tr><td class="val-high">1</td><td class="val-high">1</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="comp-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted);">1 Input Port</span>
+                        <a href="simulator.html" class="btn btn-outline" style="font-size:0.75rem;padding:0.35rem 0.75rem;">Place in Sim</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OUTPUTS -->
+            <div class="comp-section-title">Visual Outputs &amp; Indicators</div>
+            <div class="comp-grid">
+                <div class="comp-card">
+                    <div>
+                        <div class="comp-header">
+                            <span class="comp-tag">Output</span>
+                            <span style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">LED</span>
+                        </div>
+                        <h3>LED Indicator Light</h3>
+                        <p class="comp-desc">Visual digital probe. Glows vibrant emerald green when receiving HIGH (1), and dims to dark slate when LOW (0).</p>
+                    </div>
+                    <div class="comp-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted);">1 Input Port</span>
+                        <a href="simulator.html" class="btn btn-outline" style="font-size:0.75rem;padding:0.35rem 0.75rem;">Place in Sim</a>
+                    </div>
+                </div>
+
+                <div class="comp-card">
+                    <div>
+                        <div class="comp-header">
+                            <span class="comp-tag">Output Probe</span>
+                            <span style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">PROBE</span>
+                        </div>
+                        <h3>Logic State Probe</h3>
+                        <p class="comp-desc">Real-time signal monitor. Displays numerical boolean logic values (0 or 1) directly on the wire terminal for instant debugging.</p>
+                    </div>
+                    <div class="comp-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted);">1 Input Port</span>
+                        <a href="simulator.html" class="btn btn-outline" style="font-size:0.75rem;padding:0.35rem 0.75rem;">Place in Sim</a>
+                    </div>
+                </div>
+
+                <div class="comp-card">
+                    <div>
+                        <div class="comp-header">
+                            <span class="comp-tag">Multi-Bit Display</span>
+                            <span style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">7-SEG</span>
+                        </div>
+                        <h3>7-Segment Numerical Display</h3>
+                        <p class="comp-desc">Hexadecimal and decimal visual readout module. 7 individually addressable LED segments (a-g) to display digits 0-9 and letters A-F.</p>
+                    </div>
+                    <div class="comp-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted);">8 Input Ports</span>
+                        <a href="simulator.html" class="btn btn-outline" style="font-size:0.75rem;padding:0.35rem 0.75rem;">Place in Sim</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ANNOTATIONS -->
+            <div class="comp-section-title">Annotations &amp; Schematic Documentation</div>
+            <div class="comp-grid">
+                <div class="comp-card">
+                    <div>
+                        <div class="comp-header">
+                            <span class="comp-tag" style="background:rgba(16, 185, 129, 0.15);color:#10b981;">Annotation</span>
+                            <span style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">TEXT</span>
+                        </div>
+                        <h3>Text Label</h3>
+                        <p class="comp-desc">Freestanding typography label on canvas. Used for annotating bus names, module titles, data buses, and control vectors with customizable font sizes (12px to 36px) and color palettes.</p>
+                    </div>
+                    <div class="comp-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted);">Canvas Overlay</span>
+                        <a href="simulator.html" class="btn btn-outline" style="font-size:0.75rem;padding:0.35rem 0.75rem;">Place in Sim</a>
+                    </div>
+                </div>
+
+                <div class="comp-card">
+                    <div>
+                        <div class="comp-header">
+                            <span class="comp-tag" style="background:rgba(16, 185, 129, 0.15);color:#10b981;">Documentation</span>
+                            <span style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">NOTE</span>
+                        </div>
+                        <h3>Sticky Note Box</h3>
+                        <p class="comp-desc">Color-coded card container with title header and wrapped multi-line body text. Perfect for documenting circuit behavior, formulas, pinouts, and design notes.</p>
+                    </div>
+                    <div class="comp-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted);">Resizable Card</span>
+                        <a href="simulator.html" class="btn btn-outline" style="font-size:0.75rem;padding:0.35rem 0.75rem;">Place in Sim</a>
+                    </div>
+                </div>
+
+                <div class="comp-card">
+                    <div>
+                        <div class="comp-header">
+                            <span class="comp-tag" style="background:rgba(16, 185, 129, 0.15);color:#10b981;">Grouping</span>
+                            <span style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">FRAME</span>
+                        </div>
+                        <h3>Section Frame</h3>
+                        <p class="comp-desc">Modular architectural bounding box with an accent title badge (e.g. "Arithmetic Logic Unit", "Register Stage"). Groups complex sub-circuits into clean logical stages.</p>
+                    </div>
+                    <div class="comp-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted);">Bounding Container</span>
+                        <a href="simulator.html" class="btn btn-outline" style="font-size:0.75rem;padding:0.35rem 0.75rem;">Place in Sim</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMBINATIONAL MULTIPLEXING -->
+            <div class="comp-section-title">Multiplexers &amp; Demultiplexers</div>
+            <div class="comp-grid">
+                <div class="comp-card">
+                    <div>
+                        <div class="comp-header">
+                            <span class="comp-tag">Combinational</span>
+                            <span style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">MUX 2:1</span>
+                        </div>
+                        <h3>2-to-1 Multiplexer (MUX)</h3>
+                        <p class="comp-desc">Combinational data selector. Routes one of two data inputs (D0 or D1) to a single output Y based on select line S (Y = S'·D0 + S·D1).</p>
+                    </div>
+                    <div class="comp-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted);">3 Inputs · 1 Output</span>
+                        <a href="simulator.html" class="btn btn-outline" style="font-size:0.75rem;padding:0.35rem 0.75rem;">Place in Sim</a>
+                    </div>
+                </div>
+
+                <div class="comp-card">
+                    <div>
+                        <div class="comp-header">
+                            <span class="comp-tag">Combinational</span>
+                            <span style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">DEMUX 1:2</span>
+                        </div>
+                        <h3>1-to-2 Demultiplexer (DEMUX)</h3>
+                        <p class="comp-desc">Combinational data distributor. Routes a single data input D to either output Y0 (when S = 0) or Y1 (when S = 1), holding the unselected output LOW.</p>
+                    </div>
+                    <div class="comp-footer">
+                        <span style="font-size:0.75rem;color:var(--text-muted);">2 Inputs · 2 Outputs</span>
+                        <a href="simulator.html" class="btn btn-outline" style="font-size:0.75rem;padding:0.35rem 0.75rem;">Place in Sim</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- AUTH MODAL -->
+    <div id="auth-modal" class="auth-modal-overlay hidden">
+        <div class="auth-modal-card">
+            <button id="auth-modal-close" class="close-btn">&times;</button>
+            <h2 style="font-size:1.25rem; margin-bottom:0.25rem;">Welcome to Circuitify</h2>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">Sign in to save circuits to Supabase cloud database.</p>
+            <div class="auth-tabs">
+                <button id="auth-tab-signin" class="active">Sign In</button>
+                <button id="auth-tab-signup">Sign Up</button>
+            </div>
+            <div id="auth-error" class="auth-msg auth-msg-error hidden"></div>
+            <div id="auth-success" class="auth-msg auth-msg-success hidden"></div>
+            <form id="auth-form-signin" class="auth-form">
+                <div><label for="auth-signin-email">Email</label><input id="auth-signin-email" type="email" placeholder="you@example.com" required></div>
+                <div><label for="auth-signin-password">Password</label><input id="auth-signin-password" type="password" placeholder="••••••••" required></div>
+                <button type="submit" class="btn-submit">Sign In</button>
+            </form>
+            <form id="auth-form-signup" class="auth-form hidden">
+                <div><label for="auth-signup-email">Email</label><input id="auth-signup-email" type="email" placeholder="you@example.com" required></div>
+                <div><label for="auth-signup-password">Password</label><input id="auth-signup-password" type="password" placeholder="Min 6 characters" required></div>
+                <div><label for="auth-signup-confirm">Confirm Password</label><input id="auth-signup-confirm" type="password" placeholder="••••••••" required></div>
+                <button type="submit" class="btn-submit">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <a href="../index.html" class="logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <path d="M2 15h10"></path>
+                        <path d="m9 18 3-3-3-3"></path>
+                    </svg>
+                    Circuitify
+                </a>
+                <p>An open, visual platform for simulating and learning digital logic circuits directly in your browser.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Product</h4>
+                <ul>
+                    <li><a href="simulator.html">Simulator</a></li>
+                    <li><a href="projects.html">My Projects</a></li>
+                    <li><a href="components.html">Components</a></li>
+                    <li><a href="examples.html">Examples</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="documentation.html">Documentation</a></li>
+                    <li><a href="examples.html">Circuit Examples</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Project</h4>
+                <ul>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="#" data-auth-action="signin">Sign In</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 Circuitify Project. Inspired by the community, built for learners.
+        </div>
+    </footer>
+
+    <script src="../js/global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase/env.local.js"></script>
+    <script src="../js/supabase/supabase-config.js"></script>
+    <script src="../js/supabase/project.js"></script>
+    <script src="../js/supabase/auth.js"></script>
+</body>
+
+</html>
+

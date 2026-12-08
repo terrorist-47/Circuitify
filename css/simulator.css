@@ -1,0 +1,1173 @@
+/* ============================================
+   Circuitify Simulator — Stylesheet
+   ============================================ */
+
+/* --- Base --- */
+body {
+    font-family: 'Inter', sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    overflow: hidden;
+}
+
+.code-font {
+    font-family: 'Fira Code', monospace;
+}
+
+/* --- Custom Scrollbars --- */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.6);
+}
+::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #10b981;
+}
+
+/* --- Wire Glow Animation --- */
+@keyframes wireGlow {
+    0%   { box-shadow: 0 0 4px #10b981; }
+    50%  { box-shadow: 0 0 12px #34d399; }
+    100% { box-shadow: 0 0 4px #10b981; }
+}
+.active-wire-glow {
+    animation: wireGlow 2s infinite ease-in-out;
+}
+
+/* --- Glassmorphism Panels --- */
+.glass-panel {
+    background: rgba(30, 41, 59, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* --- Canvas Cursors --- */
+.cursor-pan      { cursor: grab !important; }
+.cursor-panning  { cursor: grabbing !important; }
+.cursor-crosshair { cursor: crosshair; }
+
+/* --- Component Palette Cards (Crisp Flat Studio Tiles) --- */
+.component-drag-card {
+    position: relative;
+    border-radius: 4px !important;
+    background-color: #141920 !important;
+    border-color: #26303d !important;
+    transition: all 0.15s ease-in-out;
+}
+.component-drag-card:hover {
+    transform: translateY(-2px);
+    border-color: #10b981 !important;
+    box-shadow: inset 0 2px 0 #10b981, 0 4px 12px rgba(16, 185, 129, 0.14);
+}
+.component-drag-card.dragging {
+    opacity: 0.4;
+    transform: scale(0.95);
+}
+
+/* --- Logic Gate Symbols in Component Palette --- */
+.gate-icon-box {
+    width: 38px;
+    height: 30px;
+    border-radius: 4px;
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    color: #34d399;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease-in-out;
+}
+
+.gate-symbol-svg {
+    stroke: currentColor;
+    fill: rgba(16, 185, 129, 0.12);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: all 0.15s ease-in-out;
+}
+
+.gate-symbol-svg circle {
+    fill: #141920;
+    stroke: currentColor;
+    stroke-width: 1.8;
+}
+
+.component-drag-card:hover .gate-icon-box {
+    border-color: #10b981;
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.18);
+}
+
+.component-drag-card:hover .gate-symbol-svg {
+    fill: rgba(16, 185, 129, 0.24);
+}
+
+.component-drag-card:hover .gate-symbol-svg circle {
+    fill: #141920;
+}
+
+/* --- Multi-File Tab Bar --- */
+.tab-bar-container {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 8px;
+    background: #0c1220;
+    border-bottom: 1px solid #1e293b;
+    min-height: 36px;
+    overflow-x: auto;
+    flex-shrink: 0;
+}
+.tab-bar-container::-webkit-scrollbar {
+    height: 3px;
+}
+
+.tab-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 8px 8px 0 0;
+    font-size: 11px;
+    font-weight: 500;
+    color: #94a3b8;
+    background: transparent;
+    border: 1px solid transparent;
+    border-bottom: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+    position: relative;
+}
+.tab-pill:hover {
+    background: rgba(30, 41, 59, 0.6);
+    color: #e2e8f0;
+}
+.tab-pill.active {
+    background: #0f172a;
+    color: #34d399;
+    border-color: #1e293b;
+    font-weight: 600;
+}
+.tab-pill.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #10b981;
+    border-radius: 2px 2px 0 0;
+}
+
+.tab-name {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tab-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    font-size: 14px;
+    line-height: 1;
+    color: #64748b;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.1s ease;
+    padding: 0;
+}
+.tab-close:hover {
+    background: rgba(244, 63, 94, 0.2);
+    color: #fb7185;
+}
+
+.tab-add-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #64748b;
+    background: transparent;
+    border: 1px dashed #334155;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+    margin-left: 4px;
+}
+.tab-add-btn:hover {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: #10b981;
+    color: #10b981;
+}
+
+.tab-rename-input {
+    background: #0f172a;
+    color: #e2e8f0;
+    border: 1px solid #10b981;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 6px;
+    outline: none;
+    width: 120px;
+    font-family: 'Inter', sans-serif;
+}
+
+/* --- Canvas Drop Zone Highlight --- */
+.canvas-drop-active {
+    outline: 2px dashed #10b981;
+    outline-offset: -2px;
+}
+
+/* ============================================
+   LIGHT THEME OVERRIDES (when html does not have .dark)
+   ============================================ */
+html:not(.dark) body {
+    background-color: #f8fafc !important;
+    color: #1e293b !important;
+}
+
+/* --- Header in Light Mode --- */
+html:not(.dark) header {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+}
+html:not(.dark) header h1 {
+    color: #0f172a !important;
+}
+html:not(.dark) header p {
+    color: #64748b !important;
+}
+html:not(.dark) header span.bg-emerald-500\/10 {
+    background-color: #ecfdf5 !important;
+    color: #059669 !important;
+    border-color: #a7f3d0 !important;
+}
+html:not(.dark) header button:not(#btn-play-pause):not(#btn-clear-canvas):not(#btn-cloud-save):not(.preset-dropdown-btn) {
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+    color: #334155 !important;
+}
+html:not(.dark) header button:not(#btn-play-pause):not(#btn-clear-canvas):not(#btn-cloud-save):not(.preset-dropdown-btn):hover {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+
+/* File Navigation & Operations Group in Light Mode */
+html:not(.dark) .file-ops-group {
+    background-color: transparent !important;
+    border-color: transparent !important;
+}
+html:not(.dark) .sim-toolbar-sep {
+    background-color: #e2e8f0 !important;
+}
+html:not(.dark) #btn-new,
+html:not(.dark) #btn-open,
+html:not(.dark) #btn-examples-library,
+html:not(.dark) #btn-save,
+html:not(.dark) #btn-edit-project {
+    background-color: transparent !important;
+    border-color: transparent !important;
+    color: #334155 !important;
+    box-shadow: none !important;
+}
+html:not(.dark) #btn-new:hover,
+html:not(.dark) #btn-open:hover,
+html:not(.dark) #btn-examples-library:hover,
+html:not(.dark) #btn-save:hover,
+html:not(.dark) #btn-edit-project:hover {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+html:not(.dark) #btn-export-img {
+    background-color: #ecfdf5 !important;
+    border-color: #a7f3d0 !important;
+    color: #059669 !important;
+}
+html:not(.dark) #btn-export-img:hover {
+    background-color: #d1fae5 !important;
+    color: #047857 !important;
+    border-color: #6ee7b7 !important;
+}
+
+/* Simulation Controls Bar */
+html:not(.dark) .sim-controls-bar {
+    background-color: transparent !important;
+    border-color: #e2e8f0 !important;
+}
+html:not(.dark) .sim-speed-box {
+    border-color: #cbd5e1 !important;
+}
+html:not(.dark) .sim-speed-box span.text-slate-400 {
+    color: #64748b !important;
+}
+html:not(.dark) #speed-value {
+    color: #059669 !important;
+}
+html:not(.dark) #btn-step {
+    color: #475569 !important;
+}
+html:not(.dark) #btn-step:hover {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+}
+html:not(.dark) #btn-reset-sim {
+    color: #64748b !important;
+}
+html:not(.dark) #btn-reset-sim:hover {
+    background-color: #fee2e2 !important;
+    color: #e11d48 !important;
+}
+html:not(.dark) #btn-play-pause.sim-btn-paused,
+html:not(.dark) #btn-play-pause:not(.bg-emerald-600) {
+    background-color: #e2e8f0 !important;
+    border-color: #cbd5e1 !important;
+    color: #334155 !important;
+}
+html:not(.dark) #btn-play-pause.sim-btn-paused:hover,
+html:not(.dark) #btn-play-pause:not(.bg-emerald-600):hover {
+    background-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+/* Undo / Redo Container */
+html:not(.dark) .undo-redo-group {
+    background-color: transparent !important;
+    border-color: transparent !important;
+}
+html:not(.dark) #btn-undo,
+html:not(.dark) #btn-redo {
+    color: #475569 !important;
+}
+html:not(.dark) #btn-undo:hover:not(:disabled),
+html:not(.dark) #btn-redo:hover:not(:disabled) {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+}
+
+/* Grid Snap & Clear Canvas & Theme Toggle */
+html:not(.dark) #btn-toggle-grid {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    color: #059669 !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+html:not(.dark) #btn-toggle-grid:hover {
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+}
+html:not(.dark) #btn-clear-canvas {
+    background-color: #fff1f2 !important;
+    border-color: #fecdd3 !important;
+    color: #e11d48 !important;
+}
+html:not(.dark) #btn-clear-canvas:hover {
+    background-color: #ffe4e6 !important;
+    color: #be123c !important;
+}
+html:not(.dark) #btn-theme-toggle {
+    background-color: #fef3c7 !important;
+    border-color: #fde68a !important;
+    color: #b45309 !important;
+}
+html:not(.dark) #btn-theme-toggle:hover {
+    background-color: #fde68a !important;
+}
+
+/* Auth Buttons in Light Mode */
+html:not(.dark) #auth-sign-in-btn {
+    background-color: #ffffff !important;
+    border-color: #a7f3d0 !important;
+    color: #059669 !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+html:not(.dark) #auth-sign-in-btn:hover {
+    background-color: #ecfdf5 !important;
+    border-color: #6ee7b7 !important;
+    color: #047857 !important;
+}
+
+
+/* --- Sidebars in Light Mode --- */
+html:not(.dark) aside {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+}
+html:not(.dark) aside .border-slate-800 {
+    border-color: #e2e8f0 !important;
+}
+html:not(.dark) aside .text-slate-400 {
+    color: #64748b !important;
+}
+html:not(.dark) aside .text-slate-500 {
+    color: #64748b !important;
+}
+html:not(.dark) aside .text-emerald-400 {
+    color: #059669 !important;
+}
+
+/* Component Palette Search */
+html:not(.dark) #input-search-components {
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+html:not(.dark) #input-search-components::placeholder {
+    color: #94a3b8 !important;
+}
+html:not(.dark) #input-search-components:focus {
+    border-color: #10b981 !important;
+    background-color: #ffffff !important;
+}
+html:not(.dark) #palette-container svg.text-slate-500,
+html:not(.dark) aside svg.text-slate-500 {
+    color: #94a3b8 !important;
+}
+
+/* Component Cards in Palette */
+html:not(.dark) .component-drag-card {
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+}
+html:not(.dark) .component-drag-card:hover {
+    background-color: #ffffff !important;
+    border-color: #10b981 !important;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15) !important;
+}
+html:not(.dark) .component-drag-card span {
+    color: #334155 !important;
+}
+html:not(.dark) .component-drag-card .bg-emerald-500\/10 {
+    background-color: #ecfdf5 !important;
+    border-color: #a7f3d0 !important;
+    color: #059669 !important;
+}
+
+/* Gate Icons in Light Mode */
+html:not(.dark) .gate-icon-box {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f766e !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+html:not(.dark) .gate-symbol-svg {
+    fill: rgba(15, 118, 110, 0.08) !important;
+}
+html:not(.dark) .gate-symbol-svg circle {
+    fill: #ffffff !important;
+    stroke: currentColor !important;
+}
+html:not(.dark) .component-drag-card:hover .gate-icon-box {
+    background: #ecfdf5 !important;
+    border-color: #10b981 !important;
+    color: #059669 !important;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15) !important;
+}
+html:not(.dark) .component-drag-card:hover .gate-symbol-svg {
+    fill: rgba(16, 185, 129, 0.18) !important;
+}
+html:not(.dark) .component-drag-card:hover .gate-symbol-svg circle {
+    fill: #ffffff !important;
+}
+
+/* --- Multi-File Tab Bar in Light Mode --- */
+html:not(.dark) #tab-bar {
+    background-color: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+}
+html:not(.dark) .tab-pill {
+    color: #64748b !important;
+}
+html:not(.dark) .tab-pill:hover {
+    background-color: #e2e8f0 !important;
+    color: #0f172a !important;
+}
+html:not(.dark) .tab-pill.active {
+    background-color: #ffffff !important;
+    color: #059669 !important;
+    border-color: #cbd5e1 !important;
+}
+html:not(.dark) .tab-close {
+    color: #94a3b8;
+}
+html:not(.dark) .tab-close:hover {
+    background: rgba(244, 63, 94, 0.15);
+    color: #fb7185;
+}
+html:not(.dark) .tab-add-btn {
+    border-color: #cbd5e1 !important;
+    color: #64748b !important;
+}
+html:not(.dark) .tab-add-btn:hover {
+    background-color: rgba(16, 185, 129, 0.1) !important;
+    border-color: #10b981 !important;
+    color: #10b981 !important;
+}
+html:not(.dark) .tab-rename-input {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #10b981 !important;
+}
+
+/* --- Canvas Floating Toolbars & Status Bar in Light Mode --- */
+html:not(.dark) main .glass-panel {
+    background-color: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06) !important;
+    color: #1e293b !important;
+}
+html:not(.dark) #btn-zoom-in,
+html:not(.dark) #btn-zoom-out,
+html:not(.dark) #btn-zoom-fit {
+    color: #475569 !important;
+    border-color: #e2e8f0 !important;
+}
+html:not(.dark) #btn-zoom-in:hover,
+html:not(.dark) #btn-zoom-out:hover,
+html:not(.dark) #btn-zoom-fit:hover {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+html:not(.dark) #zoom-label {
+    color: #059669 !important;
+}
+html:not(.dark) #btn-open-shortcuts {
+    background-color: rgba(255, 255, 255, 0.95) !important;
+    border-color: #e2e8f0 !important;
+    color: #334155 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06) !important;
+}
+html:not(.dark) #btn-open-shortcuts:hover {
+    color: #059669 !important;
+    background-color: #ffffff !important;
+}
+html:not(.dark) #canvas-status-text {
+    color: #475569 !important;
+}
+html:not(.dark) #stat-comp-count,
+html:not(.dark) #stat-wire-count {
+    color: #0f172a !important;
+}
+html:not(.dark) #stat-fps {
+    color: #059669 !important;
+}
+
+/* --- Right Sidebar: Inspector & Truth Table in Light Mode --- */
+html:not(.dark) .sidebar-tabs-bar {
+    background-color: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+}
+html:not(.dark) #tab-btn-props,
+html:not(.dark) #tab-btn-truth {
+    color: #64748b !important;
+    background-color: transparent !important;
+    border-color: transparent !important;
+}
+html:not(.dark) #tab-btn-props:hover,
+html:not(.dark) #tab-btn-truth:hover {
+    color: #0f172a !important;
+}
+html:not(.dark) #tab-btn-props.bg-emerald-500\/10,
+html:not(.dark) #tab-btn-truth.bg-emerald-500\/10 {
+    background-color: #ffffff !important;
+    color: #059669 !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
+}
+
+/* Inspector Empty State */
+html:not(.dark) #no-selection-msg svg {
+    color: #cbd5e1 !important;
+}
+html:not(.dark) #no-selection-msg p.font-medium {
+    color: #334155 !important;
+}
+html:not(.dark) #no-selection-msg p.text-slate-600 {
+    color: #64748b !important;
+}
+
+/* Inspector Component Details */
+html:not(.dark) #prop-comp-title {
+    color: #0f172a !important;
+}
+html:not(.dark) #prop-comp-id,
+html:not(.dark) #prop-wire-id {
+    color: #64748b !important;
+}
+html:not(.dark) #prop-type-badge {
+    background-color: #ecfdf5 !important;
+    color: #059669 !important;
+    border: 1px solid #a7f3d0 !important;
+}
+html:not(.dark) #selection-details label,
+html:not(.dark) #wire-details label,
+html:not(.dark) #tab-content-truth label {
+    color: #475569 !important;
+}
+html:not(.dark) #selection-details .border-slate-800,
+html:not(.dark) #wire-details .border-slate-800 {
+    border-color: #e2e8f0 !important;
+}
+html:not(.dark) aside input,
+html:not(.dark) aside select,
+html:not(.dark) aside textarea {
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+html:not(.dark) aside input:focus,
+html:not(.dark) aside select:focus {
+    border-color: #10b981 !important;
+    background-color: #ffffff !important;
+}
+html:not(.dark) #btn-prop-rotate,
+html:not(.dark) #btn-prop-duplicate {
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #334155 !important;
+}
+html:not(.dark) #btn-prop-rotate:hover,
+html:not(.dark) #btn-prop-duplicate:hover {
+    background-color: #f1f5f9 !important;
+    border-color: #94a3b8 !important;
+    color: #0f172a !important;
+}
+html:not(.dark) .pin-step-btn {
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #334155 !important;
+}
+html:not(.dark) .pin-step-btn:hover:not(:disabled) {
+    background-color: #f1f5f9 !important;
+    border-color: #10b981 !important;
+    color: #059669 !important;
+}
+html:not(.dark) #btn-prop-delete,
+html:not(.dark) #btn-prop-delete-wire {
+    background-color: #fff1f2 !important;
+    border-color: #fecdd3 !important;
+    color: #e11d48 !important;
+}
+html:not(.dark) #btn-prop-delete:hover,
+html:not(.dark) #btn-prop-delete-wire:hover {
+    background-color: #ffe4e6 !important;
+    color: #be123c !important;
+}
+
+/* Inspector Signal Monitor */
+html:not(.dark) #prop-pins-list > div {
+    border-color: #e2e8f0 !important;
+}
+html:not(.dark) #prop-pins-list span.text-slate-400 {
+    color: #64748b !important;
+}
+html:not(.dark) #prop-pins-list span.text-slate-500 {
+    color: #94a3b8 !important;
+}
+html:not(.dark) #prop-pins-list span.text-emerald-400 {
+    color: #059669 !important;
+}
+
+/* Wire Details Panel */
+html:not(.dark) #wire-details .bg-slate-950\/70 {
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+}
+html:not(.dark) #wire-details span.text-slate-400 {
+    color: #64748b !important;
+}
+html:not(.dark) #prop-wire-from,
+html:not(.dark) #prop-wire-to {
+    color: #1e293b !important;
+}
+html:not(.dark) #prop-wire-val.bg-slate-800 {
+    background-color: #e2e8f0 !important;
+    color: #475569 !important;
+}
+html:not(.dark) #prop-wire-val.bg-emerald-500\/10 {
+    background-color: #ecfdf5 !important;
+    color: #059669 !important;
+}
+
+/* Truth Table Generator Panel */
+html:not(.dark) #tab-content-truth h3 {
+    color: #0f172a !important;
+}
+html:not(.dark) #btn-refresh-truth {
+    color: #059669 !important;
+}
+html:not(.dark) #tab-content-truth .border-slate-800 {
+    border-color: #e2e8f0 !important;
+}
+html:not(.dark) #tab-content-truth .bg-slate-950 {
+    background-color: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+}
+html:not(.dark) #btn-truth-mode-circuit,
+html:not(.dark) #btn-truth-mode-gate {
+    color: #64748b !important;
+    background-color: transparent !important;
+    border-color: transparent !important;
+}
+html:not(.dark) #btn-truth-mode-circuit.bg-emerald-500\/20,
+html:not(.dark) #btn-truth-mode-gate.bg-emerald-500\/20 {
+    background-color: #ffffff !important;
+    color: #059669 !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+}
+html:not(.dark) #truth-desc {
+    color: #64748b !important;
+}
+html:not(.dark) #truth-table-container {
+    border-color: #e2e8f0 !important;
+    background-color: #ffffff !important;
+}
+html:not(.dark) #truth-thead {
+    background-color: #f8fafc !important;
+}
+html:not(.dark) #truth-thead th {
+    border-color: #e2e8f0 !important;
+    color: #475569 !important;
+}
+html:not(.dark) #truth-thead th.text-emerald-400 {
+    color: #059669 !important;
+    background-color: #ecfdf5 !important;
+}
+html:not(.dark) #truth-tbody td {
+    border-color: #e2e8f0 !important;
+    color: #334155 !important;
+}
+html:not(.dark) #truth-tbody td.text-slate-500 {
+    color: #94a3b8 !important;
+}
+html:not(.dark) #truth-tbody td.text-emerald-400 {
+    color: #059669 !important;
+    background-color: #ecfdf5 !important;
+}
+
+/* Multi-Circuit Truth Table Cards */
+.truth-island-card {
+    border: 1px solid #1e293b;
+    border-radius: 6px;
+    background: #0c1220;
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.truth-island-card:hover,
+.truth-island-card.is-active {
+    border-color: var(--island-color, #10b981);
+    box-shadow: 0 0 0 1px var(--island-color, #10b981);
+}
+.truth-island-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    background: #111827;
+    border-bottom: 1px solid #1e293b;
+}
+.truth-island-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+.truth-island-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 3px;
+    color: #ffffff;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+}
+.truth-island-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #f1f5f9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.truth-island-sub {
+    font-size: 10px;
+    color: #94a3b8;
+    padding: 5px 10px;
+    border-bottom: 1px solid #1e293b;
+    background: rgba(15, 23, 42, 0.45);
+}
+.truth-locate-btn {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 3px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #e2e8f0;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+}
+.truth-locate-btn:hover {
+    border-color: var(--island-color, #10b981);
+    color: #ffffff;
+}
+
+html:not(.dark) .truth-island-card {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+}
+html:not(.dark) .truth-island-header {
+    background: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+}
+html:not(.dark) .truth-island-title {
+    color: #0f172a !important;
+}
+html:not(.dark) .truth-island-sub {
+    background: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+    color: #475569 !important;
+}
+html:not(.dark) .truth-locate-btn {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #334155 !important;
+}
+html:not(.dark) .truth-locate-btn:hover {
+    background: #ecfdf5 !important;
+    color: #059669 !important;
+}
+html:not(.dark) .truth-island-card thead {
+    background: #f8fafc !important;
+}
+html:not(.dark) .truth-island-card th {
+    border-color: #e2e8f0 !important;
+    color: #475569 !important;
+}
+html:not(.dark) .truth-island-card th.text-emerald-400 {
+    color: #059669 !important;
+    background-color: #ecfdf5 !important;
+}
+html:not(.dark) .truth-island-card td {
+    border-color: #e2e8f0 !important;
+    color: #334155 !important;
+}
+html:not(.dark) .truth-island-card td.text-slate-500 {
+    color: #94a3b8 !important;
+}
+html:not(.dark) .truth-island-card td.text-emerald-400 {
+    color: #059669 !important;
+    background-color: #ecfdf5 !important;
+}
+
+/* --- Modals in Light Mode --- */
+html:not(.dark) #modal-shortcuts,
+html:not(.dark) #modal-save,
+html:not(.dark) #modal-open,
+html:not(.dark) #modal-cloud-project,
+html:not(.dark) #modal-examples {
+    background-color: rgba(15, 23, 42, 0.4) !important;
+}
+html:not(.dark) #modal-shortcuts .glass-panel,
+html:not(.dark) #modal-save .glass-panel,
+html:not(.dark) #modal-open .glass-panel,
+html:not(.dark) #modal-cloud-project .glass-panel,
+html:not(.dark) #modal-examples .glass-panel {
+    background-color: #ffffff !important;
+    color: #1e293b !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+}
+html:not(.dark) #modal-shortcuts h3,
+html:not(.dark) #modal-save h3,
+html:not(.dark) #modal-open h3,
+html:not(.dark) #modal-cloud-project h3,
+html:not(.dark) #modal-examples h3 {
+    color: #0f172a !important;
+}
+html:not(.dark) #modal-shortcuts .border-b,
+html:not(.dark) #modal-save .border-b,
+html:not(.dark) #modal-open .border-b,
+html:not(.dark) #modal-cloud-project .border-b,
+html:not(.dark) #modal-cloud-project .border-t,
+html:not(.dark) #modal-examples .border-b,
+html:not(.dark) #modal-examples .border-t {
+    border-color: #e2e8f0 !important;
+}
+html:not(.dark) .modal-close {
+    color: #64748b !important;
+}
+html:not(.dark) .modal-close:hover {
+    color: #0f172a !important;
+}
+
+/* Shortcuts Modal (IMAGE 1 FIX) */
+html:not(.dark) .shortcut-row {
+    border-color: #f1f5f9 !important;
+}
+html:not(.dark) .shortcut-label,
+html:not(.dark) #modal-shortcuts .shortcut-label,
+html:not(.dark) #modal-shortcuts .text-slate-400 {
+    color: #334155 !important;
+    font-weight: 500 !important;
+}
+html:not(.dark) .shortcut-key,
+html:not(.dark) #modal-shortcuts .shortcut-key,
+html:not(.dark) #modal-shortcuts .bg-slate-900 {
+    background-color: #f8fafc !important;
+    color: #065f46 !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+    font-weight: 600 !important;
+}
+
+/* Save, Open, Cloud Project & Examples Modals */
+html:not(.dark) #modal-save label,
+html:not(.dark) #modal-open label,
+html:not(.dark) #modal-cloud-project label,
+html:not(.dark) #cloud-project-modal-status,
+html:not(.dark) #modal-examples p {
+    color: #475569 !important;
+}
+html:not(.dark) #modal-save .border-slate-800,
+html:not(.dark) #modal-open .border-slate-800,
+html:not(.dark) #modal-cloud-project .border-slate-800,
+html:not(.dark) #modal-examples .border-slate-800 {
+    border-color: #e2e8f0 !important;
+}
+html:not(.dark) #save-filename-input,
+html:not(.dark) #save-json-preview,
+html:not(.dark) #open-json-textarea,
+html:not(.dark) #cloud-proj-name,
+html:not(.dark) #cloud-proj-desc,
+html:not(.dark) #examples-modal-search {
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+html:not(.dark) #btn-cloud-save-new,
+html:not(.dark) #btn-examples-select-all,
+html:not(.dark) #btn-examples-clear-all,
+html:not(.dark) #btn-examples-append-canvas {
+    background-color: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+    color: #334155 !important;
+}
+html:not(.dark) #btn-cloud-save-new:hover,
+html:not(.dark) #btn-examples-select-all:hover,
+html:not(.dark) #btn-examples-clear-all:hover,
+html:not(.dark) #btn-examples-append-canvas:hover {
+    background-color: #e2e8f0 !important;
+    color: #0f172a !important;
+}
+html:not(.dark) #examples-modal-selected-count {
+    color: #059669 !important;
+}
+html:not(.dark) .sim-example-pick-card {
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #1e293b !important;
+}
+html:not(.dark) .sim-example-pick-card:hover {
+    border-color: #10b981 !important;
+    background-color: #ffffff !important;
+}
+html:not(.dark) .sim-example-pick-card.selected {
+    background-color: #ecfdf5 !important;
+    border-color: #10b981 !important;
+}
+html:not(.dark) .sim-example-pick-card .pick-title {
+    color: #0f172a !important;
+}
+html:not(.dark) .sim-example-pick-card .pick-summary {
+    color: #475569 !important;
+}
+html:not(.dark) #save-json-preview {
+    color: #065f46 !important;
+}
+html:not(.dark) #btn-copy-json {
+    background-color: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #334155 !important;
+}
+html:not(.dark) #btn-copy-json:hover {
+    background-color: #e2e8f0 !important;
+    color: #0f172a !important;
+}
+html:not(.dark) #modal-open .text-slate-500 {
+    color: #64748b !important;
+}
+html:not(.dark) #file-input-element {
+    color: #475569 !important;
+}
+html:not(.dark) #file-input-element::file-selector-button {
+    background-color: #ecfdf5 !important;
+    color: #059669 !important;
+    border: 1px solid #a7f3d0 !important;
+}
+html:not(.dark) #file-input-element::file-selector-button:hover {
+    background-color: #d1fae5 !important;
+}
+
+/* --- Scrollbars in Light Mode --- */
+html:not(.dark) ::-webkit-scrollbar-track {
+    background: rgba(241, 245, 249, 0.8) !important;
+}
+html:not(.dark) ::-webkit-scrollbar-thumb {
+    background: #cbd5e1 !important;
+}
+html:not(.dark) ::-webkit-scrollbar-thumb:hover {
+    background: #10b981 !important;
+}
+
+/* --- Annotations & Notes UI Styling --- */
+.annot-color-btn {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.annot-color-btn.active {
+    border-color: #ffffff !important;
+    transform: scale(1.18);
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.7);
+}
+html:not(.dark) .annot-color-btn.active {
+    border-color: #0f172a !important;
+}
+
+html:not(.dark) #prop-annot-text,
+html:not(.dark) #prop-annot-fontsize,
+html:not(.dark) #prop-annot-width,
+html:not(.dark) #prop-annot-height {
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+/* --- Universal Theme Switcher in Simulator Toolbar --- */
+.cf-theme-switcher-sim {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+.cf-theme-switcher-sim .cf-theme-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #cbd5e1;
+    background: #141920;
+    border: 1px solid #2d3748;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+.cf-theme-switcher-sim .cf-theme-trigger:hover {
+    color: #ffffff;
+    border-color: #10b981;
+    background: #1a212b;
+}
+.cf-theme-switcher-sim .cf-theme-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 146px;
+    padding: 4px;
+    background: #141920;
+    border: 1px solid #2d3748;
+    border-radius: 6px;
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55);
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.cf-theme-switcher-sim .cf-theme-menu-head {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748b;
+    padding: 4px 8px 2px;
+}
+.cf-theme-switcher-sim .cf-theme-opt {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    padding: 6px 8px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+}
+.cf-theme-switcher-sim .cf-theme-opt:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+}
+.cf-theme-switcher-sim .cf-theme-opt.active {
+    background: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+    font-weight: 600;
+}
+.cf-theme-switcher-sim .cf-theme-opt-dot {
+    margin-left: auto;
+    font-size: 10px;
+    color: #10b981;
+}
+
+html:not(.dark) .cf-theme-switcher-sim .cf-theme-trigger {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #334155 !important;
+}
+html:not(.dark) .cf-theme-switcher-sim .cf-theme-trigger:hover {
+    border-color: #10b981 !important;
+    color: #0f172a !important;
+    background: #ffffff !important;
+}
+html:not(.dark) .cf-theme-switcher-sim .cf-theme-menu {
+    background: #ffffff;
+    border-color: #e2e8f0;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+}
+html:not(.dark) .cf-theme-switcher-sim .cf-theme-opt {
+    color: #475569;
+}
+html:not(.dark) .cf-theme-switcher-sim .cf-theme-opt:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+html:not(.dark) .cf-theme-switcher-sim .cf-theme-opt.active {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+

@@ -1,0 +1,44 @@
+circuit-project/
+│
+├── index.html
+│
+├── pages/
+│   ├── simulator.html
+│   ├── tutorial.html
+│   ├── components.html
+│   ├── examples.html
+│   ├── documentation.html
+│   ├── projects.html
+│   ├── settings.html
+│   ├── about.html
+│   └── ...
+│
+├── css/
+│   ├── global.css
+│   ├── home.css
+│   ├── simulator.css
+│   └── ...
+│
+├── js/
+│   ├── global.js
+│   ├── home.js
+│   ├── simulator/
+│   │   ├── editor.js
+│   │   ├── components.js
+│   │   ├── wires.js
+│   │   ├── simulation.js
+│   │   └── ...
+│   └── ...
+│
+├── components/
+│   ├── and-gate.js
+│   ├── or-gate.js
+│   ├── resistor.js
+│   └── ...
+│
+├── assets/
+│   ├── images/
+│   ├── icons/
+│   └── fonts/
+│
+└── data/

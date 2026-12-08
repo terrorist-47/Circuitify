@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circuitify | Settings &amp; Preferences</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <link rel="stylesheet" href="../css/settings.css">
+</head>
+<body>
+
+    <!-- Global Header -->
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <path d="M2 15h10"></path>
+                    <path d="m9 18 3-3-3-3"></path>
+                </svg>
+                Circuitify
+            </a>
+
+            <nav class="nav-links" aria-label="Main Navigation">
+                <a href="../index.html">Home</a>
+                <a href="simulator.html">Simulator</a>
+                <a href="projects.html" id="nav-link-projects" class="hidden auth-nav-projects">My Projects</a>
+                <a href="user-profile.html">Community</a>
+                <a href="components.html">Components</a>
+                <a href="examples.html">Examples</a>
+                <a href="documentation.html">Docs</a>
+                <a href="about.html">About</a>
+            </nav>
+
+            <div class="nav-actions">
+                <!-- Sign In (shown when logged out) -->
+                <a href="#" id="auth-sign-in-btn" class="btn btn-outline" style="font-size: 0.85rem; padding: 0.5rem 1rem;">Sign In</a>
+
+                <!-- User profile menu (shown when logged in) -->
+                <div class="auth-user-menu hidden" id="auth-user-menu-btn">
+                    <button class="auth-avatar-btn" type="button" aria-haspopup="true">
+                        <span class="auth-avatar-circle" id="auth-user-initials">U</span>
+                        <span class="auth-user-name" id="auth-user-email">Account</span>
+                    </button>
+                    <div class="auth-dropdown hidden" id="auth-user-dropdown"></div>
+                </div>
+
+                <a href="simulator.html" class="btn btn-primary" style="font-size: 0.85rem; padding: 0.5rem 1rem;">
+                    Simulator
+                </a>
+
+                <button class="btn-icon mobile-menu-btn" aria-label="Menu">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="settings-page">
+
+        <!-- Settings Dashboard -->
+        <div id="settings-container">
+            <div class="settings-hero">
+                <div class="settings-hero-left">
+                    <div class="settings-header-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1>Settings &amp; Preferences</h1>
+                        <p>Manage your account security, interface appearance, and simulator canvas style.</p>
+                    </div>
+                </div>
+                <a href="user-profile.html" class="settings-back-pill">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    Back to Dashboard
+                </a>
+            </div>
+
+            <div class="settings-layout">
+                <!-- Sidebar Tabs -->
+                <aside class="settings-sidebar">
+                    <div class="settings-sidebar-label">Account &amp; Workspace</div>
+                    <div class="settings-tab-group">
+                        <button type="button" class="settings-nav-btn active" id="tab-nav-security" data-tab="security">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                            <span>Security &amp; Auth</span>
+                        </button>
+                        <button type="button" class="settings-nav-btn" id="tab-nav-preferences" data-tab="preferences">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+                            </svg>
+                            <span>Preferences &amp; Canvas</span>
+                        </button>
+                    </div>
+
+                    <div class="settings-sidebar-divider"></div>
+                    <div class="settings-sidebar-label">Quick Navigation</div>
+
+                    <div class="settings-links-group">
+                        <a href="user-profile.html" class="settings-nav-btn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            <span>Profile Dashboard</span>
+                        </a>
+                        <a href="projects.html" class="settings-nav-btn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                                <polyline points="2 17 12 22 22 17"></polyline>
+                                <polyline points="2 12 12 17 22 12"></polyline>
+                            </svg>
+                            <span>My Projects</span>
+                        </a>
+                        <a href="simulator.html" class="settings-nav-btn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+                                <rect x="9" y="9" width="6" height="6"></rect>
+                                <line x1="9" y1="1" x2="9" y2="4"></line>
+                                <line x1="15" y1="1" x2="15" y2="4"></line>
+                                <line x1="9" y1="20" x2="9" y2="23"></line>
+                                <line x1="15" y1="20" x2="15" y2="23"></line>
+                                <line x1="20" y1="9" x2="23" y2="9"></line>
+                                <line x1="20" y1="14" x2="23" y2="14"></line>
+                                <line x1="1" y1="9" x2="4" y2="9"></line>
+                                <line x1="1" y1="14" x2="4" y2="14"></line>
+                            </svg>
+                            <span>Open Simulator</span>
+                        </a>
+                    </div>
+                </aside>
+
+                <!-- Content Area -->
+                <div class="settings-content">
+
+                    <!-- ================= TAB 1: SECURITY ================= -->
+                    <section class="settings-panel active" id="panel-security">
+
+                        <div id="settings-login-prompt" class="settings-login-card hidden">
+                            <div class="login-prompt-icon">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                            </div>
+                            <h2>Sign In for Account Security</h2>
+                            <p>You can customize Theme and Simulator Preferences anytime as a guest. Sign in to manage email, password, or account deletion.</p>
+                            <button id="btn-login-settings" class="btn btn-primary">Sign In to Continue</button>
+                        </div>
+
+                        <div id="settings-security-forms">
+                        <!-- Card 1: Account Overview -->
+                        <div class="settings-card">
+                            <div class="settings-card-header">
+                                <div class="settings-card-heading">
+                                    <div class="card-icon-badge">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="12" cy="7" r="4"></circle>
+                                        </svg>
+                                    </div>
+                                    <div class="settings-card-title-group">
+                                        <h2>Account Overview</h2>
+                                        <p>Your active authentication identity and verification status.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="account-info-grid">
+                                <div class="account-info-item">
+                                    <div class="info-label">Current Email</div>
+                                    <div class="info-value" id="overview-email">loading...</div>
+                                </div>
+                                <div class="account-info-item">
+                                    <div class="info-label">Verification Status</div>
+                                    <div class="info-value">
+                                        <span class="badge-status-verified" id="overview-status">&#10003; Confirmed</span>
+                                    </div>
+                                </div>
+                                <div class="account-info-item">
+                                    <div class="info-label">Account ID</div>
+                                    <div class="info-value info-value-id">
+                                        <span id="overview-user-id" class="mono-id">&mdash;</span>
+                                        <button type="button" class="copy-id-btn" id="btn-copy-user-id" title="Copy Account ID" aria-label="Copy Account ID">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Change Email -->
+                        <div class="settings-card">
+                            <div class="settings-card-header">
+                                <div class="settings-card-heading">
+                                    <div class="card-icon-badge">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                            <polyline points="22,6 12,13 2,6"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="settings-card-title-group">
+                                        <h2>Change Email Address</h2>
+                                        <p>Update the primary email associated with your login and notifications.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <form id="form-update-email" class="settings-form">
+                                <div class="form-grid-2">
+                                    <div class="form-group">
+                                        <label for="input-current-email">Current Email</label>
+                                        <input type="email" id="input-current-email" disabled readonly>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="input-new-email">New Email Address</label>
+                                        <input type="email" id="input-new-email" placeholder="you@example.com" required autocomplete="email">
+                                    </div>
+                                </div>
+                                <span class="form-hint">
+                                    A confirmation link will be sent to your new email address. The update completes once verified.
+                                </span>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary" id="btn-submit-email">Update Email</button>
+                                </div>
+                                <div id="msg-email-status" class="settings-status-msg hidden"></div>
+                            </form>
+                        </div>
+
+                        <!-- Card 3: Change Password -->
+                        <div class="settings-card">
+                            <div class="settings-card-header">
+                                <div class="settings-card-heading">
+                                    <div class="card-icon-badge">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="settings-card-title-group">
+                                        <h2>Change Password</h2>
+                                        <p>Verify your current password and choose a strong new password (at least 6 characters).</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <form id="form-update-password" class="settings-form">
+                                <div class="form-group">
+                                    <label for="input-current-password">Current Password</label>
+                                    <div class="input-with-toggle">
+                                        <input type="password" id="input-current-password" placeholder="Enter your current password" required autocomplete="current-password">
+                                        <button type="button" class="pw-toggle-btn" data-target="input-current-password" aria-label="Show password">
+                                            <svg class="eye-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                <circle cx="12" cy="12" r="3"></circle>
+                                            </svg>
+                                            <svg class="eye-closed hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-grid-2">
+                                    <div class="form-group">
+                                        <label for="input-new-password">New Password</label>
+                                        <div class="input-with-toggle">
+                                            <input type="password" id="input-new-password" placeholder="At least 6 characters" minlength="6" required autocomplete="new-password">
+                                            <button type="button" class="pw-toggle-btn" data-target="input-new-password" aria-label="Show password">
+                                                <svg class="eye-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                    <circle cx="12" cy="12" r="3"></circle>
+                                                </svg>
+                                                <svg class="eye-closed hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="input-confirm-password">Confirm New Password</label>
+                                        <div class="input-with-toggle">
+                                            <input type="password" id="input-confirm-password" placeholder="Re-type new password" minlength="6" required autocomplete="new-password">
+                                            <button type="button" class="pw-toggle-btn" data-target="input-confirm-password" aria-label="Show password">
+                                                <svg class="eye-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                    <circle cx="12" cy="12" r="3"></circle>
+                                                </svg>
+                                                <svg class="eye-closed hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="pw-live-hint hidden" id="pw-live-hint"></div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary" id="btn-submit-password">Update Password</button>
+                                </div>
+                                <div id="msg-password-status" class="settings-status-msg hidden"></div>
+                            </form>
+                        </div>
+
+                        <!-- Card 4: Danger Zone / Delete Account -->
+                        <div class="settings-card danger-card">
+                            <div class="settings-card-header">
+                                <div class="settings-card-heading">
+                                    <div class="card-icon-badge danger">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="3 6 5 6 21 6"></polyline>
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                            <line x1="10" y1="11" x2="10" y2="17"></line>
+                                            <line x1="14" y1="11" x2="14" y2="17"></line>
+                                        </svg>
+                                    </div>
+                                    <div class="settings-card-title-group">
+                                        <h2>Delete Account</h2>
+                                        <p>Permanently remove your account, saved circuits, and profile data. This action cannot be undone.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Verify Current Account Email & Password -->
+                            <form id="form-delete-account" class="settings-form">
+                                <div class="form-grid-2">
+                                    <div class="form-group">
+                                        <label for="input-delete-email">Confirm Current Email</label>
+                                        <input type="email" id="input-delete-email" placeholder="Enter your account email" required autocomplete="email">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="input-delete-password">Current Password</label>
+                                        <div class="input-with-toggle">
+                                            <input type="password" id="input-delete-password" placeholder="Enter your current password" required autocomplete="current-password">
+                                            <button type="button" class="pw-toggle-btn" data-target="input-delete-password" aria-label="Show password">
+                                                <svg class="eye-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                    <circle cx="12" cy="12" r="3"></circle>
+                                                </svg>
+                                                <svg class="eye-closed hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <label class="delete-confirm-check" for="chk-confirm-delete">
+                                    <input type="checkbox" id="chk-confirm-delete" required>
+                                    <span>I understand that deleting my account permanently removes all my circuits and profile data and cannot be undone.</span>
+                                </label>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-danger" id="btn-delete-account">Permanently Delete Account</button>
+                                </div>
+                            </form>
+
+                            <div id="msg-delete-status" class="settings-status-msg hidden"></div>
+                        </div>
+                        </div>
+
+                    </section>
+
+                    <!-- ================= TAB 2: PREFERENCES ================= -->
+                    <section class="settings-panel" id="panel-preferences">
+
+                        <!-- Card 1: Theme Selection -->
+                        <div class="settings-card">
+                            <div class="settings-card-header">
+                                <div class="settings-card-heading">
+                                    <div class="card-icon-badge">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <circle cx="12" cy="12" r="4"></circle>
+                                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="settings-card-title-group">
+                                        <h2>Interface Appearance</h2>
+                                        <p>Select your preferred color theme across all Circuitify pages and the simulator.</p>
+                                    </div>
+                                </div>
+                                <span class="pref-saved-pill" id="pref-theme-saved">&#10003; Saved</span>
+                            </div>
+
+                            <div class="theme-options-cards" id="page-theme-cards">
+                                <!-- System Theme -->
+                                <button type="button" class="theme-card" data-theme-val="system">
+                                    <div class="theme-mockup theme-mockup-system">
+                                        <div class="mockup-half mockup-half-light">
+                                            <div class="mockup-bar"><span></span><span></span></div>
+                                            <div class="mockup-body">
+                                                <div class="mockup-side"></div>
+                                                <div class="mockup-main">
+                                                    <div class="mockup-pill accent"></div>
+                                                    <div class="mockup-line"></div>
+                                                    <div class="mockup-line short"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="mockup-half mockup-half-dark">
+                                            <div class="mockup-bar"><span></span><span></span></div>
+                                            <div class="mockup-body">
+                                                <div class="mockup-side"></div>
+                                                <div class="mockup-main">
+                                                    <div class="mockup-pill accent"></div>
+                                                    <div class="mockup-line"></div>
+                                                    <div class="mockup-line short"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="theme-card-footer">
+                                        <div class="theme-card-info">
+                                            <div class="theme-card-name">System</div>
+                                            <div class="theme-card-sub">Matches your OS</div>
+                                        </div>
+                                        <span class="theme-card-check" aria-hidden="true">&#10003;</span>
+                                    </div>
+                                </button>
+
+                                <!-- Dark Theme -->
+                                <button type="button" class="theme-card" data-theme-val="dark">
+                                    <div class="theme-mockup theme-mockup-dark">
+                                        <div class="mockup-bar"><span></span><span></span><span></span></div>
+                                        <div class="mockup-body">
+                                            <div class="mockup-side"></div>
+                                            <div class="mockup-main">
+                                                <div class="mockup-pill accent"></div>
+                                                <div class="mockup-line"></div>
+                                                <div class="mockup-line short"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="theme-card-footer">
+                                        <div class="theme-card-info">
+                                            <div class="theme-card-name">Dark</div>
+                                            <div class="theme-card-sub">Low-glare charcoal</div>
+                                        </div>
+                                        <span class="theme-card-check" aria-hidden="true">&#10003;</span>
+                                    </div>
+                                </button>
+
+                                <!-- Light Theme -->
+                                <button type="button" class="theme-card" data-theme-val="light">
+                                    <div class="theme-mockup theme-mockup-light">
+                                        <div class="mockup-bar"><span></span><span></span><span></span></div>
+                                        <div class="mockup-body">
+                                            <div class="mockup-side"></div>
+                                            <div class="mockup-main">
+                                                <div class="mockup-pill accent"></div>
+                                                <div class="mockup-line"></div>
+                                                <div class="mockup-line short"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="theme-card-footer">
+                                        <div class="theme-card-info">
+                                            <div class="theme-card-name">Light</div>
+                                            <div class="theme-card-sub">Crisp daylight white</div>
+                                        </div>
+                                        <span class="theme-card-check" aria-hidden="true">&#10003;</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Simulator Canvas Grid Style -->
+                        <div class="settings-card">
+                            <div class="settings-card-header">
+                                <div class="settings-card-heading">
+                                    <div class="card-icon-badge">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                            <path d="M3 9h18M3 15h18M9 3v18M15 3v18"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="settings-card-title-group">
+                                        <h2>Simulator Canvas Grid</h2>
+                                        <p>Choose the background grid style rendered behind your logic circuits.</p>
+                                    </div>
+                                </div>
+                                <span class="pref-saved-pill" id="pref-grid-saved">&#10003; Saved</span>
+                            </div>
+
+                            <div class="grid-options-cards" id="page-grid-cards">
+                                <!-- Dots Grid -->
+                                <button type="button" class="grid-card" data-grid-val="dots">
+                                    <div class="grid-card-canvas">
+                                        <svg viewBox="0 0 180 86" class="grid-card-svg" aria-hidden="true">
+                                            <defs>
+                                                <pattern id="pat-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+                                                    <circle cx="9" cy="9" r="1.5" fill="currentColor" opacity="0.48"/>
+                                                </pattern>
+                                            </defs>
+                                            <rect width="180" height="86" fill="url(#pat-dots)"/>
+                                            <path d="M36 43h26M118 43h26" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+                                            <rect x="62" y="29" width="56" height="28" rx="6" fill="var(--surface, #fff)" stroke="#10b981" stroke-width="1.8"/>
+                                            <circle cx="62" cy="43" r="3" fill="#10b981"/>
+                                            <circle cx="118" cy="43" r="3" fill="#10b981"/>
+                                        </svg>
+                                    </div>
+                                    <div class="grid-card-footer">
+                                        <div class="grid-card-info">
+                                            <div class="grid-card-name">Dots Grid</div>
+                                            <div class="grid-card-sub">Subtle alignment points</div>
+                                        </div>
+                                        <span class="grid-card-check" aria-hidden="true">&#10003;</span>
+                                    </div>
+                                </button>
+
+                                <!-- Graph Paper -->
+                                <button type="button" class="grid-card" data-grid-val="graph">
+                                    <div class="grid-card-canvas">
+                                        <svg viewBox="0 0 180 86" class="grid-card-svg" aria-hidden="true">
+                                            <defs>
+                                                <pattern id="pat-graph" width="18" height="18" patternUnits="userSpaceOnUse">
+                                                    <path d="M18 0H0V18" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.32"/>
+                                                </pattern>
+                                            </defs>
+                                            <rect width="180" height="86" fill="url(#pat-graph)"/>
+                                            <path d="M36 43h26M118 43h26" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+                                            <rect x="62" y="29" width="56" height="28" rx="6" fill="var(--surface, #fff)" stroke="#10b981" stroke-width="1.8"/>
+                                            <circle cx="62" cy="43" r="3" fill="#10b981"/>
+                                            <circle cx="118" cy="43" r="3" fill="#10b981"/>
+                                        </svg>
+                                    </div>
+                                    <div class="grid-card-footer">
+                                        <div class="grid-card-info">
+                                            <div class="grid-card-name">Graph Paper</div>
+                                            <div class="grid-card-sub">Coordinate engineering lines</div>
+                                        </div>
+                                        <span class="grid-card-check" aria-hidden="true">&#10003;</span>
+                                    </div>
+                                </button>
+
+                                <!-- United Table -->
+                                <button type="button" class="grid-card" data-grid-val="table">
+                                    <div class="grid-card-canvas">
+                                        <svg viewBox="0 0 180 86" class="grid-card-svg" aria-hidden="true">
+                                            <defs>
+                                                <pattern id="pat-table-sub" width="15" height="15" patternUnits="userSpaceOnUse">
+                                                    <path d="M15 0H0V15" fill="none" stroke="currentColor" stroke-width="0.7" opacity="0.24"/>
+                                                </pattern>
+                                                <pattern id="pat-table-maj" width="45" height="45" patternUnits="userSpaceOnUse">
+                                                    <rect width="45" height="45" fill="url(#pat-table-sub)"/>
+                                                    <path d="M45 0H0V45" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45"/>
+                                                </pattern>
+                                            </defs>
+                                            <rect width="180" height="86" fill="url(#pat-table-maj)"/>
+                                            <path d="M36 43h26M118 43h26" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+                                            <rect x="62" y="29" width="56" height="28" rx="6" fill="var(--surface, #fff)" stroke="#10b981" stroke-width="1.8"/>
+                                            <circle cx="62" cy="43" r="3" fill="#10b981"/>
+                                            <circle cx="118" cy="43" r="3" fill="#10b981"/>
+                                        </svg>
+                                    </div>
+                                    <div class="grid-card-footer">
+                                        <div class="grid-card-info">
+                                            <div class="grid-card-name">United Table</div>
+                                            <div class="grid-card-sub">Blueprint cells &amp; guides</div>
+                                        </div>
+                                        <span class="grid-card-check" aria-hidden="true">&#10003;</span>
+                                    </div>
+                                </button>
+
+                                <!-- Clean Blank -->
+                                <button type="button" class="grid-card" data-grid-val="blank">
+                                    <div class="grid-card-canvas">
+                                        <svg viewBox="0 0 180 86" class="grid-card-svg" aria-hidden="true">
+                                            <path d="M36 43h26M118 43h26" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+                                            <rect x="62" y="29" width="56" height="28" rx="6" fill="var(--surface, #fff)" stroke="#10b981" stroke-width="1.8"/>
+                                            <circle cx="62" cy="43" r="3" fill="#10b981"/>
+                                            <circle cx="118" cy="43" r="3" fill="#10b981"/>
+                                        </svg>
+                                    </div>
+                                    <div class="grid-card-footer">
+                                        <div class="grid-card-info">
+                                            <div class="grid-card-name">Clean Blank</div>
+                                            <div class="grid-card-sub">Minimal distraction-free canvas</div>
+                                        </div>
+                                        <span class="grid-card-check" aria-hidden="true">&#10003;</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+
+                    </section>
+
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Auth Modal (for signing in / signing up when logged out) -->
+    <div id="auth-modal" class="auth-modal-overlay hidden">
+        <div class="auth-modal-card">
+            <button class="close-btn" id="auth-modal-close">&times;</button>
+            <div class="auth-header">
+                <h2>Welcome to Circuitify</h2>
+                <p>Sign in to manage your account and workspace preferences.</p>
+            </div>
+            <div class="auth-tabs">
+                <button id="auth-tab-signin" class="auth-tab-btn active">Sign In</button>
+                <button id="auth-tab-signup" class="auth-tab-btn">Sign Up</button>
+            </div>
+            <div id="auth-error" class="auth-msg auth-msg-error hidden"></div>
+            <div id="auth-success" class="auth-msg auth-msg-success hidden"></div>
+            <form id="auth-form-signin" class="auth-form">
+                <div class="auth-field">
+                    <label for="auth-signin-email">Email</label>
+                    <input id="auth-signin-email" type="email" placeholder="you@example.com" required autocomplete="email">
+                </div>
+                <div class="auth-field">
+                    <label for="auth-signin-password">Password</label>
+                    <input id="auth-signin-password" type="password" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary auth-submit-btn">Sign In</button>
+            </form>
+            <form id="auth-form-signup" class="auth-form hidden">
+                <div class="auth-field">
+                    <label for="auth-signup-email">Email</label>
+                    <input id="auth-signup-email" type="email" placeholder="you@example.com" required autocomplete="email">
+                </div>
+                <div class="auth-field">
+                    <label for="auth-signup-password">Password</label>
+                    <input id="auth-signup-password" type="password" placeholder="Min 6 characters" required autocomplete="new-password">
+                </div>
+                <div class="auth-field">
+                    <label for="auth-signup-confirm">Confirm Password</label>
+                    <input id="auth-signup-confirm" type="password" placeholder="••••••••" required autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn btn-primary auth-submit-btn">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Global Footer -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-col brand-col">
+                <div class="logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <path d="M2 15h10"></path>
+                        <path d="m9 18 3-3-3-3"></path>
+                    </svg>
+                    Circuitify
+                </div>
+                <p>Interactive digital logic simulator built for exploration and education.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Product</h4>
+                <ul>
+                    <li><a href="simulator.html">Simulator</a></li>
+                    <li><a href="projects.html">My Projects</a></li>
+                    <li><a href="components.html">Components</a></li>
+                    <li><a href="examples.html">Examples</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="user-profile.html">Dashboard</a></li>
+                    <li><a href="documentation.html">Documentation</a></li>
+                    <li><a href="tutorial.html">Tutorial</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Project</h4>
+                <ul>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="settings.html">Settings</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 Circuitify Project. Inspired by the community, built for learners.
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="../js/global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase/env.local.js"></script>
+    <script src="../js/supabase/supabase-config.js"></script>
+    <script src="../js/supabase/auth.js"></script>
+    <script src="../js/settings.js"></script>
+</body>
+</html>

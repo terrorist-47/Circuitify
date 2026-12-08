@@ -1,0 +1,18 @@
+{
+  "name": "circuitify",
+  "version": "1.0.0",
+  "description": "Browser-based interactive digital logic circuit simulator with multi-circuit truth tables, multi-example labs, and Supabase cloud sync.",
+  "private": true,
+  "scripts": {
+    "env:sync": "node scripts/build-env.js",
+    "dev": "node scripts/build-env.js && npx --yes serve .",
+    "check": "node -e \"const fs=require('fs'),cp=require('child_process');const files=['scripts/build-env.js','js/global.js','js/home.js','js/examples.js','js/settings.js','js/user-profile.js','js/simulator/editor.js','js/supabase/supabase-config.js','js/supabase/project.js','js/supabase/auth.js'];for(const f of files){cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});}console.log('All JS files passed syntax checks.');\""
+  },
+  "keywords": [
+    "digital-logic",
+    "circuit-simulator",
+    "truth-table",
+    "supabase",
+    "education"
+  ]
+}

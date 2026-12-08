@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circuitify | User Profile & Community</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <link rel="stylesheet" href="../css/user-profile.css">
+    <style>
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Global Header -->
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <path d="M2 15h10"></path>
+                    <path d="m9 18 3-3-3-3"></path>
+                </svg>
+                Circuitify
+            </a>
+
+            <nav class="nav-links" aria-label="Main Navigation">
+                <a href="../index.html">Home</a>
+                <a href="simulator.html">Simulator</a>
+                <a href="projects.html" id="nav-link-projects" class="auth-nav-projects hidden">My Projects</a>
+                <a href="user-profile.html" class="active">Community</a>
+                <a href="components.html">Components</a>
+                <a href="examples.html">Examples</a>
+                <a href="documentation.html">Docs</a>
+                <a href="about.html">About</a>
+            </nav>
+
+            <div class="nav-actions">
+
+
+                <!-- Sign In (shown when logged out) -->
+                <a href="#" id="auth-sign-in-btn" class="btn btn-outline"
+                    style="font-size: 0.85rem; padding: 0.5rem 1rem;">Sign In</a>
+
+                <!-- User profile menu (shown when logged in) -->
+                <div id="auth-user-menu-btn" class="auth-user-menu hidden">
+                    <button class="auth-avatar-btn">
+                        <span class="auth-avatar-circle" id="auth-user-initials">?</span>
+                        <span class="auth-user-name">Account</span>
+                    </button>
+                    <div id="auth-user-dropdown" class="auth-dropdown hidden">
+                        <div class="auth-dropdown-header">
+                            <div class="auth-title">Logged In As</div>
+                            <div class="auth-email" id="auth-user-email">—</div>
+                        </div>
+                        <a href="user-profile.html" id="auth-view-profile-btn" class="auth-view-profile-btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            Account Profile
+                        </a>
+                        <a href="projects.html" id="auth-my-projects-link">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                            </svg>
+                            My Projects
+                        </a>
+                        <a href="simulator.html">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                            </svg>
+                            Open Simulator
+                        </a>
+                        <div class="auth-dropdown-divider"></div>
+                        <button id="auth-logout-btn" class="logout-item auth-logout-btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+                            </svg>
+                            Sign Out
+                        </button>
+                    </div>
+                </div>
+
+                <a href="simulator.html" class="btn btn-primary" style="font-size: 0.85rem; padding: 0.5rem 1rem;">
+                    Simulator
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="dashboard-page">
+
+        <!-- Guest Notice Banner (shown when visitor is not signed in) -->
+        <div id="dash-guest-banner" class="guest-banner hidden">
+            <div>
+                <h3> Welcome to the Circuitify Community</h3>
+                <p>Search creators below, explore public logic circuits, or sign in to build your profile and save up to
+                    10 projects.</p>
+            </div>
+            <div style="display:flex;gap:0.6rem;">
+                <button id="guest-signin-btn" class="btn btn-primary"
+                    style="font-size:0.85rem;padding:0.5rem 1rem;">Sign In</button>
+                <button id="guest-signup-btn" class="btn btn-outline"
+                    style="font-size:0.85rem;padding:0.5rem 1rem;">Create Account</button>
+            </div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div id="dash-content">
+
+            <!-- Profile Hero Card (Owner or Public Profile) -->
+            <section class="profile-hero" id="profile-hero-section">
+                <div class="profile-hero-inner">
+                    <div class="profile-info-block">
+                        <div class="profile-avatar-large" id="profile-avatar">U</div>
+                        <div class="profile-names">
+                            <h1 id="profile-name">
+                                <span id="profile-name-text">Circuit Designer</span>
+                                <span id="public-view-badge" class="badge-pill hidden"
+                                    style="font-size:0.75rem;background:rgba(16,185,129,0.14);color:#10b981;">Public
+                                    Profile</span>
+                            </h1>
+                            <div class="profile-handle" id="profile-handle">@username</div>
+                            <p class="profile-bio" id="profile-bio">Circuit designer &amp; digital logic enthusiast.</p>
+                        </div>
+                    </div>
+
+                    <!-- Profile Actions (Edit, Share, Return) -->
+                    <div class="profile-actions" id="owner-actions">
+                        <button class="btn btn-outline" id="btn-edit-profile">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                            </svg>
+                            Edit Profile
+                        </button>
+                        <button class="btn btn-outline" id="btn-share-profile">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="18" cy="5" r="3"></circle>
+                                <circle cx="6" cy="12" r="3"></circle>
+                                <circle cx="18" cy="19" r="3"></circle>
+                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                            </svg>
+                            Share Profile
+                        </button>
+                        <a href="settings.html" class="btn btn-outline" id="btn-open-settings" title="Security & Preferences">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                            </svg>
+                            Settings
+                        </a>
+                        <a href="simulator.html" class="btn btn-primary">
+                            + New Circuit
+                        </a>
+                    </div>
+
+                    <!-- Public view back action -->
+                    <div class="profile-actions hidden" id="public-view-actions">
+                        <a href="user-profile.html" class="btn btn-outline" id="btn-back-my-dash">
+                            &larr; Back to My Dashboard
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Profile Stats Row -->
+                <div class="profile-stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-label">Total Circuits</div>
+                        <div class="stat-value" id="stat-total-circuits">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Public / Published</div>
+                        <div class="stat-value" id="stat-public-circuits">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Member Since</div>
+                        <div class="stat-value" id="stat-joined-date">2026</div>
+                    </div>
+
+                    <!-- 10-Project Storage Limit Meter (Visible only to account owner) -->
+                    <div class="storage-meter-box" id="storage-quota-box">
+                        <div class="storage-meter-header">
+                            <span>Project Storage Quota</span>
+                            <span id="storage-quota-text">0 / 10 used</span>
+                        </div>
+                        <div class="storage-track">
+                            <div class="storage-fill" id="storage-quota-fill" style="width: 0%;"></div>
+                        </div>
+                        <div class="storage-hint" id="storage-quota-hint">
+                            Free tier allows up to 10 stored logic circuits.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dashboard Tabs -->
+            <div class="dashboard-tabs" id="dashboard-tab-bar">
+                <button class="tab-btn active" data-tab="circuits" id="tab-btn-circuits">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <span id="circuits-tab-label">My Circuits</span>
+                    <span class="badge-pill" id="circuits-tab-count">0</span>
+                </button>
+                <button class="tab-btn" data-tab="community" id="tab-btn-community">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <span> Find Creators &amp; Community</span>
+                </button>
+            </div>
+
+            <!-- Tab 1: Circuits Panel -->
+            <section class="tab-pane active" id="pane-circuits">
+
+                <!-- Circuits sign in prompt (if logged out and clicks circuits tab) -->
+                <div id="circuits-login-prompt" class="empty-box hidden">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <h3>Sign in to manage your private &amp; public circuits</h3>
+                    <p>Save circuits to your cloud account, toggle public visibility, and access your 10-project quota.
+                    </p>
+                    <button class="btn btn-primary" id="circuits-tab-signin-btn">Sign In to Circuitify</button>
+                </div>
+
+                <div id="circuits-active-view">
+                    <div class="toolbar-row" id="circuits-toolbar">
+                        <div class="filter-group">
+                            <button class="filter-btn active" data-filter="all">All (<span
+                                    id="count-all">0</span>)</button>
+                            <button class="filter-btn" data-filter="public">Public (<span
+                                    id="count-public">0</span>)</button>
+                            <button class="filter-btn" data-filter="private" id="filter-btn-private">Private (<span
+                                    id="count-private">0</span>)</button>
+                        </div>
+
+                        <div class="search-input-wrap">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="text" id="circuit-search-input" placeholder="Filter circuits by name...">
+                        </div>
+                    </div>
+
+                    <!-- Circuits Loading -->
+                    <div id="circuits-loading" class="empty-box hidden" style="padding: 3rem 1rem;">
+                        <div class="spinner"
+                            style="width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 1rem;">
+                        </div>
+                        <p>Loading circuits from Supabase...</p>
+                    </div>
+
+                    <!-- Circuits Grid -->
+                    <div class="circuits-grid" id="circuits-grid"></div>
+
+                    <!-- Empty Circuits State -->
+                    <div id="circuits-empty" class="empty-box hidden">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z">
+                            </path>
+                        </svg>
+                        <h3 id="empty-state-title">No circuits saved yet</h3>
+                        <p id="empty-state-text">Design a logic schematic in the simulator and click Cloud Save to store
+                            up to 10 projects here.</p>
+                        <a href="simulator.html" class="btn btn-primary" id="empty-state-btn">Launch Simulator</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 2: Creators & Community Search Panel -->
+            <section class="tab-pane" id="pane-community">
+
+                <!-- Prominent Creator Search Hero -->
+                <div class="community-search-hero">
+                    <h2>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        Search Creators &amp; Community
+                    </h2>
+                    <p>Search other circuit designers by username or full name, explore their public circuits, and run
+                        them in the simulator.</p>
+
+                    <div class="search-bar-row">
+                        <div class="search-input-wrap">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="text" id="community-search-input"
+                                placeholder="Search by username or name (e.g. marie, circuit, bob)...">
+                        </div>
+                        <button id="btn-search-creators" class="btn btn-primary"
+                            style="font-size:0.85rem;padding:0.65rem 1.15rem;">Search</button>
+                        <button id="btn-clear-creators" class="btn btn-outline"
+                            style="font-size:0.85rem;padding:0.65rem 1.15rem;">Show All</button>
+                    </div>
+                </div>
+
+                <!-- Creators Loading -->
+                <div id="creators-loading" class="empty-box hidden" style="padding: 3rem 1rem;">
+                    <div class="spinner"
+                        style="width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 1rem;">
+                    </div>
+                    <p>Searching creators...</p>
+                </div>
+
+                <!-- Creators Grid -->
+                <div class="creators-grid" id="creators-grid"></div>
+
+                <!-- Empty Creators State -->
+                <div id="creators-empty" class="empty-box hidden">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    </svg>
+                    <h3>No creators found</h3>
+                    <p>No creators matched your search query. Try typing another name or click "Show All".</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Edit Profile Modal -->
+    <div id="edit-profile-modal" class="modal-overlay hidden">
+        <div class="modal-dialog">
+            <h2>Edit Profile</h2>
+            <form id="edit-profile-form">
+                <!-- Avatar Selection (5 Default Options + Monogram) -->
+                <div class="form-group avatar-edit-section">
+                    <label>Choose Avatar (5 Default Presets)</label>
+                    <div class="avatar-edit-box">
+                        <div class="avatar-preview-circle" id="edit-avatar-preview">
+                            <span id="edit-avatar-initial">U</span>
+                        </div>
+                        <div class="avatar-selection-wrapper">
+                            <div class="avatar-options-grid" id="avatar-options-grid">
+                                <!-- 1. Microchip -->
+                                <button type="button" class="avatar-preset-btn" data-avatar="avatar-chip" title="Microchip (Emerald)">
+                                    <svg viewBox="0 0 100 100" class="preset-svg">
+                                        <defs>
+                                            <linearGradient id="opt-g1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                <stop offset="0%" stop-color="#10b981"/>
+                                                <stop offset="100%" stop-color="#047857"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <rect width="100" height="100" rx="50" fill="url(#opt-g1)"/>
+                                        <rect x="28" y="28" width="44" height="44" rx="8" fill="#ffffff" fill-opacity="0.15" stroke="#ffffff" stroke-width="3"/>
+                                        <rect x="38" y="38" width="24" height="24" rx="4" fill="#ffffff"/>
+                                        <path d="M40 20v8M50 20v8M60 20v8M40 72v8M50 72v8M60 72v8M20 40h8M20 50h8M20 60h8M72 40h8M72 50h8M72 60h8" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                                    </svg>
+                                </button>
+                                <!-- 2. Logic Gate -->
+                                <button type="button" class="avatar-preset-btn" data-avatar="avatar-gate" title="Logic Gate (Cyan)">
+                                    <svg viewBox="0 0 100 100" class="preset-svg">
+                                        <defs>
+                                            <linearGradient id="opt-g2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                <stop offset="0%" stop-color="#06b6d4"/>
+                                                <stop offset="100%" stop-color="#0e7490"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <rect width="100" height="100" rx="50" fill="url(#opt-g2)"/>
+                                        <path d="M32 30h16c14 0 24 9 24 20s-10 20-24 20h-16z" fill="#ffffff" fill-opacity="0.2" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/>
+                                        <path d="M18 39h14M18 61h14M72 50h14" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+                                        <circle cx="72" cy="50" r="3.5" fill="#ffffff"/>
+                                    </svg>
+                                </button>
+                                <!-- 3. Circuit Bot -->
+                                <button type="button" class="avatar-preset-btn" data-avatar="avatar-bot" title="Circuit Bot (Purple)">
+                                    <svg viewBox="0 0 100 100" class="preset-svg">
+                                        <defs>
+                                            <linearGradient id="opt-g3" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                <stop offset="0%" stop-color="#8b5cf6"/>
+                                                <stop offset="100%" stop-color="#6d28d9"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <rect width="100" height="100" rx="50" fill="url(#opt-g3)"/>
+                                        <line x1="50" y1="18" x2="50" y2="28" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                                        <circle cx="50" cy="18" r="4" fill="#ffffff"/>
+                                        <rect x="25" y="28" width="50" height="44" rx="12" fill="#ffffff" fill-opacity="0.2" stroke="#ffffff" stroke-width="3.5"/>
+                                        <rect x="33" y="40" width="34" height="12" rx="6" fill="#ffffff"/>
+                                        <circle cx="42" cy="46" r="2.5" fill="#6d28d9"/>
+                                        <circle cx="58" cy="46" r="2.5" fill="#6d28d9"/>
+                                        <line x1="39" y1="61" x2="61" y2="61" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                                        <rect x="20" y="42" width="5" height="14" rx="2.5" fill="#ffffff"/>
+                                        <rect x="75" y="42" width="5" height="14" rx="2.5" fill="#ffffff"/>
+                                    </svg>
+                                </button>
+                                <!-- 4. High Voltage -->
+                                <button type="button" class="avatar-preset-btn" data-avatar="avatar-voltage" title="High Voltage (Amber)">
+                                    <svg viewBox="0 0 100 100" class="preset-svg">
+                                        <defs>
+                                            <linearGradient id="opt-g4" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                <stop offset="0%" stop-color="#f59e0b"/>
+                                                <stop offset="100%" stop-color="#b45309"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <rect width="100" height="100" rx="50" fill="url(#opt-g4)"/>
+                                        <circle cx="50" cy="50" r="34" fill="#ffffff" fill-opacity="0.15" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 4"/>
+                                        <path d="M54 22L32 52h18l-6 26 26-34H52l6-22z" fill="#ffffff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+                                    </svg>
+                                </button>
+                                <!-- 5. Quantum Atom -->
+                                <button type="button" class="avatar-preset-btn" data-avatar="avatar-atom" title="Quantum Atom (Blue)">
+                                    <svg viewBox="0 0 100 100" class="preset-svg">
+                                        <defs>
+                                            <linearGradient id="opt-g5" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                <stop offset="0%" stop-color="#3b82f6"/>
+                                                <stop offset="100%" stop-color="#1d4ed8"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <rect width="100" height="100" rx="50" fill="url(#opt-g5)"/>
+                                        <ellipse cx="50" cy="50" rx="36" ry="14" fill="none" stroke="#ffffff" stroke-width="3" transform="rotate(30 50 50)"/>
+                                        <ellipse cx="50" cy="50" rx="36" ry="14" fill="none" stroke="#ffffff" stroke-width="3" transform="rotate(-30 50 50)"/>
+                                        <circle cx="50" cy="50" r="7.5" fill="#ffffff"/>
+                                        <circle cx="78" cy="36" r="3.5" fill="#ffffff"/>
+                                        <circle cx="22" cy="64" r="3.5" fill="#ffffff"/>
+                                    </svg>
+                                </button>
+                                <!-- Option 6: Monogram Initial -->
+                                <button type="button" class="avatar-preset-btn" data-avatar="initials" title="Initials Monogram">
+                                    <div class="preset-initials-preview" id="preset-initials-view">U</div>
+                                </button>
+                            </div>
+                            <span class="field-hint" style="font-size:0.75rem;color:var(--text-muted);display:block;margin-top:0.45rem;">
+                                Select one of 5 logic avatars or your initials.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Display Name -->
+                <div class="form-group">
+                    <label for="edit-fullname">Display Name</label>
+                    <input type="text" id="edit-fullname" placeholder="e.g. Marie Curie" maxlength="50">
+                    <span class="field-hint" style="font-size:0.75rem;color:var(--text-muted);display:block;margin-top:0.25rem;">Your public creator name displayed across Circuitify.</span>
+                </div>
+
+                <!-- Username Handle (Locked) -->
+                <div class="form-group">
+                    <label for="edit-username">Username Handle</label>
+                    <input type="text" id="edit-username" pattern="[a-zA-Z0-9._-]{3,32}"
+                        title="Username handle cannot be changed" readonly disabled class="cooldown-locked">
+                    <div id="username-cooldown-notice" class="cooldown-notice active">
+                        <!-- Dynamic locked notice -->
+                    </div>
+                </div>
+
+                <!-- Bio -->
+                <div class="form-group">
+                    <label for="edit-bio">Bio</label>
+                    <textarea id="edit-bio" rows="3" maxlength="250"
+                        placeholder="Tell other creators about your circuits and interests..."></textarea>
+                </div>
+
+                <!-- Fallback Avatar Color -->
+                <div class="form-group">
+                    <label>Fallback Avatar Color</label>
+                    <div class="color-palette" id="color-palette">
+                        <div class="color-option selected" data-color="#10b981" style="background:#10b981;"></div>
+                        <div class="color-option" data-color="#06b6d4" style="background:#06b6d4;"></div>
+                        <div class="color-option" data-color="#3b82f6" style="background:#3b82f6;"></div>
+                        <div class="color-option" data-color="#8b5cf6" style="background:#8b5cf6;"></div>
+                        <div class="color-option" data-color="#ec4899" style="background:#ec4899;"></div>
+                        <div class="color-option" data-color="#f59e0b" style="background:#f59e0b;"></div>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" id="btn-cancel-edit">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-profile">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Auth Modal (for signing in / signing up) -->
+    <div id="auth-modal" class="auth-modal-overlay hidden">
+        <div class="auth-modal-card">
+            <button class="close-btn" id="auth-modal-close">&times;</button>
+            <div class="auth-header">
+                <h2>Welcome to Circuitify</h2>
+                <p>Sign in to save circuits to the cloud and access them anywhere.</p>
+            </div>
+            <div class="auth-tabs">
+                <button id="auth-tab-signin" class="auth-tab-btn active">Sign In</button>
+                <button id="auth-tab-signup" class="auth-tab-btn">Sign Up</button>
+            </div>
+            <div id="auth-error" class="auth-error hidden"></div>
+            <div id="auth-success" class="auth-success hidden"></div>
+            <form id="auth-form-signin" class="auth-form">
+                <div class="auth-field">
+                    <label for="auth-signin-email">Email</label>
+                    <input id="auth-signin-email" type="email" placeholder="you@example.com" required
+                        autocomplete="email">
+                </div>
+                <div class="auth-field">
+                    <label for="auth-signin-password">Password</label>
+                    <input id="auth-signin-password" type="password" placeholder="••••••••" required
+                        autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary auth-submit-btn">Sign In</button>
+            </form>
+            <form id="auth-form-signup" class="auth-form hidden">
+                <div class="auth-field">
+                    <label for="auth-signup-email">Email</label>
+                    <input id="auth-signup-email" type="email" placeholder="you@example.com" required
+                        autocomplete="email">
+                </div>
+                <div class="auth-field">
+                    <label for="auth-signup-password">Password</label>
+                    <input id="auth-signup-password" type="password" placeholder="Min 6 characters" required
+                        autocomplete="new-password">
+                </div>
+                <div class="auth-field">
+                    <label for="auth-signup-confirm">Confirm Password</label>
+                    <input id="auth-signup-confirm" type="password" placeholder="••••••••" required
+                        autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn btn-primary auth-submit-btn">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Global Footer -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-col brand-col">
+                <div class="logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <path d="M2 15h10"></path>
+                        <path d="m9 18 3-3-3-3"></path>
+                    </svg>
+                    Circuitify
+                </div>
+                <p>Interactive digital logic simulator built for exploration and education.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Product</h4>
+                <ul>
+                    <li><a href="simulator.html">Simulator</a></li>
+                    <li><a href="projects.html">My Projects</a></li>
+                    <li><a href="components.html">Components</a></li>
+                    <li><a href="examples.html">Examples</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="user-profile.html">Dashboard</a></li>
+                    <li><a href="user-profile.html?tab=community">Dashboard</a></li>
+                    <li><a href="documentation.html">Documentation</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Project</h4>
+                <ul>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="#" data-auth-action="signin">Sign In</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 Circuitify Project. Inspired by the community, built for learners.
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="../js/global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase/env.local.js"></script>
+    <script src="../js/supabase/supabase-config.js"></script>
+    <script src="../js/supabase/auth.js"></script>
+    <script src="../js/supabase/project.js"></script>
+    <script src="../js/user-profile.js"></script>
+</body>
+
+</html>
