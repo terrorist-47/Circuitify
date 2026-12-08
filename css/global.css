@@ -160,7 +160,7 @@ h1, h2, h3, h4 {
 .logo {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--text-primary);
@@ -170,6 +170,29 @@ h1, h2, h3, h4 {
   width: 32px;
   height: 32px;
   color: var(--accent);
+}
+
+.logo-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(16, 185, 129, 0.28);
+  transition: transform var(--transition-fast);
+}
+
+.logo:hover .logo-mark {
+  transform: scale(1.05);
+}
+
+.logo-mark svg {
+  width: 19px;
+  height: 19px;
+  color: #ffffff;
 }
 
 .nav-links {
