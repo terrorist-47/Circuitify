@@ -88,3 +88,26 @@ Circuitify runs as a pure static frontend. Secrets and Supabase project credenti
    ```bash
    npx supabase functions deploy delete-account --project-ref <your-project-ref>
    ```
+
+---
+
+## Auto-Push & Git Automation
+
+Circuitify includes built-in scripts to automatically validate JS syntax, protect `.env`, commit, and push future enhancements to GitHub:
+
+- **Install Git hooks (once per clone)**:
+  ```powershell
+  npm.cmd run hooks:install
+  ```
+  - `.git/hooks/pre-commit`: blocks `.env`, `js/supabase/env.local.js`, or `*.msi`, and validates staged `.js` files with `node --check`.
+  - `.git/hooks/post-commit`: automatically pushes every commit to `origin`.
+- **Live auto-push watcher while coding**:
+  ```powershell
+  npm.cmd run auto-push
+  ```
+  Watches the workspace, waits 8 seconds after your last save, runs JS syntax & secret checks, commits, and pushes automatically.
+- **One-command manual sync**:
+  ```powershell
+  npm.cmd run sync
+  ```
+
