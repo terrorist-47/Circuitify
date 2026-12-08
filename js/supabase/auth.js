@@ -232,8 +232,8 @@
             });
         });
 
-        // Wire Settings & Sub-Settings navigation
-        const isSettingsPage = window.location.pathname.includes('settings.html');
+        // Wire Settings & Sub-Settings navigation (supports both .html and Cloudflare Pages pretty URLs)
+        const isSettingsPage = /\/settings(\.html)?$/i.test(window.location.pathname);
         if (isSettingsPage) {
             dropdown.querySelector('#auth-dropdown-settings')?.addEventListener('click', () => {
                 dropdown.classList.add('hidden');
@@ -1058,7 +1058,7 @@
         showToast('Signed out successfully.', 'info');
 
         // If on projects page, trigger reload or state update
-        if (window.location.pathname.includes('projects.html')) {
+        if (/\/projects(\.html)?$/i.test(window.location.pathname)) {
             window.location.reload();
         }
     }
