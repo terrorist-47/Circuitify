@@ -57,12 +57,19 @@ document.addEventListener('DOMContentLoaded', () => {
         mouseWorldX: 0,
         mouseWorldY: 0,
 
-        // Box & Lasso selection
+        // Box, Lasso & Right-Drag selection
         isBoxSelecting: false,
         boxSelectStart: { x: 0, y: 0 },
         boxSelectCurrent: { x: 0, y: 0 },
         isLassoSelecting: false,
         lassoPoints: [],
+        isRightDragSelecting: false,
+        rightDragMoved: false,
+        rightDragDownX: 0,
+        rightDragDownY: 0,
+        rightDragStartWorld: { x: 0, y: 0 },
+        rightDragShift: false,
+        suppressNextContextMenu: false,
 
         // Undo / Redo
         history: [],
@@ -972,11 +979,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const w = Math.abs(state.boxSelectCurrent.x - state.boxSelectStart.x);
         const h = Math.abs(state.boxSelectCurrent.y - state.boxSelectStart.y);
 
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.1)';
+        ctx.save();
+        ctx.fillStyle = state.theme === 'light'
+            ? 'rgba(16, 185, 129, 0.14)'
+            : 'rgba(16, 185, 129, 0.16)';
         ctx.fillRect(x, y, w, h);
         ctx.strokeStyle = '#10b981';
-        ctx.lineWidth = 1;
+        ctx.lineWidth = Math.max(1.5, 2 / state.zoom);
+        ctx.setLineDash([6 / state.zoom, 4 / state.zoom]);
         ctx.strokeRect(x, y, w, h);
+        ctx.setLineDash([]);
+        ctx.restore();
     }
 
     function drawLassoPath() {
@@ -2295,11 +2308,35 @@ document.addEventListener('DOMContentLoaded', () => {
         menu.style.top = `${Math.max(10, top)}px`;
     }
 
+    function isWireInRect(wire, x1, y1, x2, y2) {
+        const srcComp = state.components.find(c => c.id === wire.fromCompId);
+        const tgtComp = state.components.find(c => c.id === wire.toCompId);
+        if (!srcComp || !tgtComp) return false;
+
+        const start = getPinWorldPos(srcComp, 'output', wire.fromPinIdx);
+        const end = getPinWorldPos(tgtComp, 'input', wire.toPinIdx);
+        const midX = start.x + (end.x - start.x) / 2;
+
+        const steps = 16;
+        for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const mt = 1 - t;
+            const px = mt * mt * mt * start.x + 3 * mt * mt * t * midX + 3 * mt * t * t * midX + t * t * t * end.x;
+            const py = mt * mt * mt * start.y + 3 * mt * mt * t * start.y + 3 * mt * t * t * end.y + t * t * t * end.y;
+            if (px >= x1 && px <= x2 && py >= y1 && py <= y2) return true;
+        }
+        return false;
+    }
+
     // ========================================
     // CANVAS MOUSE EVENTS
     // ========================================
     canvas.addEventListener('contextmenu', (e) => {
         e.preventDefault();
+        if (state.suppressNextContextMenu) {
+            state.suppressNextContextMenu = false;
+            return;
+        }
         const pos = screenToWorld(e.clientX, e.clientY);
         const hitComp = findComponentAt(pos.x, pos.y);
         const hitWire = !hitComp ? findWireAt(pos.x, pos.y) : null;
@@ -2324,14 +2361,25 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     canvas.addEventListener('mousedown', (e) => {
-        // Ignore right-click here (handled by contextmenu) so selection stays intact
-        if (e.button === 2) return;
-
         hideCanvasContextMenu();
 
         const pos = screenToWorld(e.clientX, e.clientY);
         state.mouseWorldX = pos.x;
         state.mouseWorldY = pos.y;
+
+        // RIGHT MOUSE BUTTON: Drag to select components & wires (quick click opens Liquid Glass context menu)
+        if (e.button === 2) {
+            e.preventDefault();
+            state.isRightDragSelecting = true;
+            state.rightDragMoved = false;
+            state.rightDragDownX = e.clientX;
+            state.rightDragDownY = e.clientY;
+            state.rightDragStartWorld = { x: pos.x, y: pos.y };
+            state.rightDragShift = e.shiftKey;
+            state.boxSelectStart = { x: pos.x, y: pos.y };
+            state.boxSelectCurrent = { x: pos.x, y: pos.y };
+            return;
+        }
 
         // Explicit Pan: middle-click, Space+click, or Ctrl+Left-click (works in any tool mode)
         if (e.button === 1 || spaceDown || (e.button === 0 && (ctrlDown || e.ctrlKey))) {
@@ -2493,6 +2541,33 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        if (state.isRightDragSelecting) {
+            if (!state.rightDragMoved && Math.hypot(e.clientX - state.rightDragDownX, e.clientY - state.rightDragDownY) > 5) {
+                state.rightDragMoved = true;
+                canvas.classList.add('cursor-lasso');
+                canvas.classList.remove('cursor-pan');
+                if (state.activeTool === 'lasso') {
+                    state.isLassoSelecting = true;
+                    state.lassoPoints = [state.rightDragStartWorld, { x: pos.x, y: pos.y }];
+                } else {
+                    state.isBoxSelecting = true;
+                    state.boxSelectStart = { ...state.rightDragStartWorld };
+                    state.boxSelectCurrent = { x: pos.x, y: pos.y };
+                }
+            }
+            if (state.rightDragMoved) {
+                if (state.isLassoSelecting) {
+                    const last = state.lassoPoints[state.lassoPoints.length - 1];
+                    if (!last || Math.hypot(pos.x - last.x, pos.y - last.y) >= 4 / state.zoom) {
+                        state.lassoPoints.push({ x: pos.x, y: pos.y });
+                    }
+                } else if (state.isBoxSelecting) {
+                    state.boxSelectCurrent = { x: pos.x, y: pos.y };
+                }
+            }
+            return;
+        }
+
         if (state.isLassoSelecting) {
             const last = state.lassoPoints[state.lassoPoints.length - 1];
             if (!last || Math.hypot(pos.x - last.x, pos.y - last.y) >= 4 / state.zoom) {
@@ -2507,6 +2582,20 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     window.addEventListener('mouseup', (e) => {
+        if (state.isRightDragSelecting && e.button === 2) {
+            const didDrag = state.rightDragMoved;
+            state.isRightDragSelecting = false;
+            state.rightDragMoved = false;
+            if (state.activeTool !== 'lasso' && !state.isPanning) {
+                canvas.classList.remove('cursor-lasso');
+                canvas.classList.add('cursor-pan');
+            }
+            if (didDrag) {
+                state.suppressNextContextMenu = true;
+                setTimeout(() => { state.suppressNextContextMenu = false; }, 250);
+            }
+        }
+
         if (state.isPanning) {
             const wasEmptyClick = state.panStartedOnEmpty && !state.panMoved;
             state.isPanning = false;
@@ -2598,7 +2687,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // Finish box select
+        // Finish box select (Right-Drag selection — selects intersecting components & wires)
         if (state.isBoxSelecting) {
             state.isBoxSelecting = false;
             const x1 = Math.min(state.boxSelectStart.x, state.boxSelectCurrent.x);
@@ -2606,10 +2695,22 @@ document.addEventListener('DOMContentLoaded', () => {
             const y1 = Math.min(state.boxSelectStart.y, state.boxSelectCurrent.y);
             const y2 = Math.max(state.boxSelectStart.y, state.boxSelectCurrent.y);
 
-            state.selectedComponentIds = state.components
-                .filter(c => c.x >= x1 && c.x + c.width <= x2 && c.y >= y1 && c.y + c.height <= y2)
+            const pickedComps = state.components
+                .filter(c => (c.x + c.width) >= x1 && c.x <= x2 && (c.y + c.height) >= y1 && c.y <= y2)
                 .map(c => c.id);
-            syncSelectedWiresForComponents();
+            const pickedWires = state.wires
+                .filter(w => isWireInRect(w, x1, y1, x2, y2))
+                .map(w => w.id);
+
+            if (e.shiftKey || state.rightDragShift) {
+                const mergedComps = new Set([...state.selectedComponentIds, ...pickedComps]);
+                state.selectedComponentIds = Array.from(mergedComps);
+                syncSelectedWiresForComponents([...state.selectedWireIds, ...pickedWires]);
+            } else {
+                state.selectedComponentIds = pickedComps;
+                syncSelectedWiresForComponents(pickedWires);
+            }
+            state.rightDragShift = false;
             updateInspector();
         }
 
@@ -2722,6 +2823,9 @@ document.addEventListener('DOMContentLoaded', () => {
             state.wireStartPin = null;
             state.isLassoSelecting = false;
             state.lassoPoints = [];
+            state.isBoxSelecting = false;
+            state.isRightDragSelecting = false;
+            state.rightDragMoved = false;
             hideCanvasContextMenu();
             if (state.selectedComponentIds.length > 0 || state.selectedWireId || state.selectedWireIds.length > 0) {
                 clearSelection();
