@@ -81,6 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     ];
 
+    const flipStage = document.getElementById('hero-flip-stage');
     const activeLayer = document.getElementById('flipbook-active-layer');
     const frameBadge = document.getElementById('flip-frame-badge');
     const sceneName = document.getElementById('flip-scene-name');
@@ -89,10 +90,11 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentFrame = 0;
     let flipTimer = null;
 
-    function renderHeroFrame(nextIdx, animate = true) {
+    function renderHeroFrame(nextIdx, animate = true, direction = 1) {
         const frame = heroFrames[nextIdx];
         if (!frame || !activeLayer) return;
 
+        const prevSvg = activeLayer.innerHTML;
         currentFrame = nextIdx;
         if (frameBadge) frameBadge.textContent = frame.badge;
         if (sceneName) sceneName.textContent = frame.name;
@@ -107,14 +109,23 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.setAttribute('aria-selected', active ? 'true' : 'false');
         });
 
-        if (animate && !prefersReducedMotion) {
-            activeLayer.classList.remove('flip-in', 'flip-out');
-            activeLayer.classList.add('flip-out');
+        activeLayer.classList.remove('slide-in-right', 'slide-in-left', 'slide-out-left', 'slide-out-right');
+
+        if (animate && flipStage && prevSvg) {
+            flipStage.querySelectorAll('.flipbook-outgoing-layer').forEach(el => el.remove());
+
+            const outgoing = document.createElement('div');
+            outgoing.className = `flipbook-active-layer flipbook-outgoing-layer ${direction >= 0 ? 'slide-out-left' : 'slide-out-right'}`;
+            outgoing.innerHTML = prevSvg;
+            flipStage.insertBefore(outgoing, activeLayer);
+
+            activeLayer.innerHTML = frame.svg;
+            void activeLayer.offsetWidth;
+            activeLayer.classList.add(direction >= 0 ? 'slide-in-right' : 'slide-in-left');
+
             setTimeout(() => {
-                activeLayer.innerHTML = frame.svg;
-                activeLayer.classList.remove('flip-out');
-                activeLayer.classList.add('flip-in');
-            }, 170);
+                outgoing.remove();
+            }, 520);
         } else {
             activeLayer.innerHTML = frame.svg;
         }
@@ -126,19 +137,20 @@ document.addEventListener('DOMContentLoaded', () => {
             flipTimer = null;
         }
         flipTimer = setInterval(() => {
-            renderHeroFrame((currentFrame + 1) % heroFrames.length, true);
+            renderHeroFrame((currentFrame + 1) % heroFrames.length, true, 1);
         }, 5000);
     }
 
     timelineBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             const idx = parseInt(btn.dataset.frame || '0', 10);
-            renderHeroFrame(idx, true);
+            const direction = idx < currentFrame ? -1 : 1;
+            renderHeroFrame(idx, idx !== currentFrame, direction);
             startFlipLoop();
         });
     });
 
-    renderHeroFrame(0, false);
+    renderHeroFrame(0, false, 1);
     startFlipLoop();
 
     /* ─────────────── Scroll Down Cue ─────────────── */
