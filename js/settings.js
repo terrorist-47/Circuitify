@@ -205,7 +205,8 @@
         }
 
         try {
-            const redirectUrl = window.location.origin + window.location.pathname;
+            const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+            const redirectUrl = window.location.origin + (isLocal ? '/pages/confirm.html' : '/pages/confirm');
             const { error } = await client.auth.updateUser(
                 { email: newEmail },
                 { emailRedirectTo: redirectUrl }

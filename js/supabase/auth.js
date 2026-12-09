@@ -711,7 +711,12 @@
 
             const client = getClient();
             try {
-                const { data, error } = await client.auth.updateUser({ email: newEmail });
+                const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+                const confirmUrl = window.location.origin + (isLocal ? '/pages/confirm.html' : '/pages/confirm');
+                const { data, error } = await client.auth.updateUser(
+                    { email: newEmail },
+                    { emailRedirectTo: confirmUrl }
+                );
                 if (error) {
                     statusEl.textContent = error.message;
                     statusEl.className = 'settings-status-msg settings-status-error';
@@ -1003,7 +1008,8 @@
         if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Creating account...'; }
 
         try {
-            const redirectUrl = window.location.origin + window.location.pathname;
+            const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+            const redirectUrl = window.location.origin + (isLocal ? '/pages/confirm.html' : '/pages/confirm');
             const { data, error } = await client.auth.signUp({
                 email,
                 password,

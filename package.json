@@ -9,7 +9,7 @@
     "hooks:install": "node scripts/install-hooks.js",
     "auto-push": "node scripts/auto-push.js",
     "sync": "node scripts/auto-push.js --once",
-    "check": "node -e \"const fs=require('fs'),cp=require('child_process');const files=['scripts/build-env.js','scripts/auto-push.js','scripts/install-hooks.js','js/global.js','js/home.js','js/components-preview.js','js/examples.js','js/settings.js','js/user-profile.js','js/simulator/editor.js','js/supabase/supabase-config.js','js/supabase/project.js','js/supabase/auth.js'];for(const f of files){cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});}console.log('All JS files passed syntax checks.');\""
+    "check": "node -e \"const fs=require('fs'),cp=require('child_process');const files=['scripts/build-env.js','scripts/auto-push.js','scripts/install-hooks.js','js/global.js','js/home.js','js/components-preview.js','js/examples.js','js/settings.js','js/user-profile.js','js/simulator/editor.js','js/supabase/supabase-config.js','js/supabase/project.js','js/supabase/auth.js','js/supabase/confirm.js'];for(const f of files){cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});}console.log('All JS files passed syntax checks.');\""
   },
   "keywords": [
     "digital-logic",

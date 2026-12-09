@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circuitify | Email Confirmation</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <style>
+        .confirm-main {
+            min-height: calc(100vh - 70px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2.5rem 1.25rem;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.10), transparent 45%),
+                radial-gradient(circle at 80% 80%, rgba(5, 150, 105, 0.08), transparent 45%),
+                var(--bg-primary);
+        }
+
+        .confirm-card {
+            width: 100%;
+            max-width: 480px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2.25rem 2rem;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.10);
+        }
+
+        html.dark .confirm-card,
+        [data-theme="dark"] .confirm-card {
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        }
+
+        .confirm-icon-wrap {
+            width: 68px;
+            height: 68px;
+            border-radius: 18px;
+            margin: 0 auto 1.35rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .confirm-icon-loading {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.28);
+            color: #10b981;
+        }
+
+        .confirm-icon-success {
+            background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+            color: #ffffff;
+            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.32);
+        }
+
+        .confirm-icon-error {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.32);
+            color: #ef4444;
+        }
+
+        .confirm-spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(16, 185, 129, 0.22);
+            border-top-color: #10b981;
+            border-radius: 50%;
+            animation: cfSpin 0.8s linear infinite;
+        }
+
+        @keyframes cfSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        .confirm-card h1 {
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin: 0 0 0.55rem;
+            color: var(--text-primary);
+        }
+
+        .confirm-subtitle {
+            font-size: 0.94rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            margin: 0 0 1.25rem;
+        }
+
+        .confirm-email-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.4rem 0.85rem;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.11);
+            border: 1px solid rgba(16, 185, 129, 0.28);
+            color: #059669;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.82rem;
+            font-weight: 500;
+            margin-bottom: 1.4rem;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        html.dark .confirm-email-pill,
+        [data-theme="dark"] .confirm-email-pill {
+            color: #34d399;
+        }
+
+        .confirm-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            margin-top: 0.5rem;
+        }
+
+        .confirm-actions-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.65rem;
+        }
+
+        .confirm-actions .btn {
+            width: 100%;
+            padding: 0.72rem 1rem;
+            font-size: 0.92rem;
+            font-weight: 600;
+            border-radius: 10px;
+        }
+
+        .confirm-redirect-note {
+            margin-top: 1.15rem;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .confirm-cancel-btn {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0;
+            text-decoration: underline;
+        }
+
+        .confirm-form {
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            margin-top: 1.25rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .confirm-form label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.35rem;
+        }
+
+        .confirm-form input {
+            width: 100%;
+            padding: 0.68rem 0.9rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.92rem;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .confirm-form input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+        }
+
+        .confirm-inline-msg {
+            font-size: 0.84rem;
+            padding: 0.6rem 0.8rem;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .confirm-inline-msg.is-success {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.32);
+            color: #059669;
+        }
+
+        .confirm-inline-msg.is-error {
+            background: rgba(239, 68, 68, 0.10);
+            border: 1px solid rgba(239, 68, 68, 0.32);
+            color: #dc2626;
+        }
+
+        html.dark .confirm-inline-msg.is-success,
+        [data-theme="dark"] .confirm-inline-msg.is-success {
+            color: #34d399;
+        }
+
+        html.dark .confirm-inline-msg.is-error,
+        [data-theme="dark"] .confirm-inline-msg.is-error {
+            color: #f87171;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <span class="logo-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 10V3L4 14h7v7l9-11h-7z" /></svg></span>
+                Circuitify
+            </a>
+            <nav class="nav-links" aria-label="Main Navigation">
+                <a href="../index.html">Home</a>
+                <a href="simulator.html">Simulator</a>
+                <a href="components.html">Components</a>
+                <a href="examples.html">Examples</a>
+                <a href="documentation.html">Docs</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="simulator.html" class="btn btn-primary" style="font-size: 0.85rem; padding: 0.5rem 1rem;">
+                    Open Simulator
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="confirm-main">
+        <div class="confirm-card">
+            <!-- STATE 1: VERIFYING -->
+            <section id="confirm-state-loading">
+                <div class="confirm-icon-wrap confirm-icon-loading">
+                    <div class="confirm-spinner" aria-hidden="true"></div>
+                </div>
+                <h1>Confirming Your Email…</h1>
+                <p class="confirm-subtitle">Please wait a moment while we verify your Supabase link and sign you in.</p>
+            </section>
+
+            <!-- STATE 2: SUCCESS -->
+            <section id="confirm-state-success" class="hidden">
+                <div class="confirm-icon-wrap confirm-icon-success">
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                </div>
+                <h1 id="confirm-success-title">Email Confirmed!</h1>
+                <p id="confirm-success-subtitle" class="confirm-subtitle">
+                    Your Circuitify account is verified and active. You can now save circuits to the cloud and access them from any device.
+                </p>
+                <div id="confirm-email-pill" class="confirm-email-pill hidden">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                        <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
+                    <span id="confirm-email-text"></span>
+                </div>
+
+                <div class="confirm-actions">
+                    <a id="confirm-primary-cta" href="simulator.html" class="btn btn-primary">Launch Simulator</a>
+                    <div class="confirm-actions-row">
+                        <a href="projects.html" class="btn btn-outline">My Projects</a>
+                        <a href="../index.html" class="btn btn-outline">Home</a>
+                    </div>
+                </div>
+
+                <div id="confirm-redirect-note" class="confirm-redirect-note hidden">
+                    <span>Redirecting to Simulator in <strong id="confirm-countdown">5</strong>s…</span>
+                    <button type="button" id="btn-cancel-redirect" class="confirm-cancel-btn">Stay here</button>
+                </div>
+            </section>
+
+            <!-- STATE 3: PASSWORD RECOVERY -->
+            <section id="confirm-state-recovery" class="hidden">
+                <div class="confirm-icon-wrap confirm-icon-success">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </div>
+                <h1>Set a New Password</h1>
+                <p class="confirm-subtitle">Your recovery link is verified. Choose a new password for your Circuitify account.</p>
+
+                <form id="confirm-recovery-form" class="confirm-form">
+                    <div>
+                        <label for="recovery-new-password">New Password</label>
+                        <input id="recovery-new-password" type="password" minlength="6" placeholder="Min 6 characters" required autocomplete="new-password">
+                    </div>
+                    <div>
+                        <label for="recovery-confirm-password">Confirm New Password</label>
+                        <input id="recovery-confirm-password" type="password" minlength="6" placeholder="Repeat password" required autocomplete="new-password">
+                    </div>
+                    <div id="recovery-msg" class="confirm-inline-msg hidden"></div>
+                    <button type="submit" id="btn-recovery-submit" class="btn btn-primary">Update Password</button>
+                </form>
+            </section>
+
+            <!-- STATE 4: ERROR / EXPIRED LINK -->
+            <section id="confirm-state-error" class="hidden">
+                <div class="confirm-icon-wrap confirm-icon-error">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                </div>
+                <h1 id="confirm-error-title">Confirmation Link Expired</h1>
+                <p id="confirm-error-subtitle" class="confirm-subtitle">
+                    This confirmation link is invalid or has already been used. Request a fresh link below or sign in if your account is already active.
+                </p>
+
+                <form id="confirm-resend-form" class="confirm-form">
+                    <div>
+                        <label for="resend-email-input">Resend Confirmation Email</label>
+                        <input id="resend-email-input" type="email" placeholder="you@example.com" required autocomplete="email">
+                    </div>
+                    <div id="resend-msg" class="confirm-inline-msg hidden"></div>
+                    <button type="submit" id="btn-resend-submit" class="btn btn-primary">Send New Confirmation Link</button>
+                </form>
+
+                <div class="confirm-actions" style="margin-top: 1rem;">
+                    <div class="confirm-actions-row">
+                        <a href="../index.html" class="btn btn-outline">Back to Home</a>
+                        <a href="simulator.html" class="btn btn-outline">Open Simulator</a>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="../js/global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase/env.local.js"></script>
+    <script src="../js/supabase/supabase-config.js"></script>
+    <script src="../js/supabase/project.js"></script>
+    <script src="../js/supabase/confirm.js"></script>
+</body>
+
+</html>
