@@ -99,7 +99,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         timelineBtns.forEach((btn, idx) => {
             const active = idx === nextIdx;
-            btn.classList.toggle('active', active);
+            btn.classList.remove('active');
+            if (active) {
+                void btn.offsetWidth; // restart 5s progress slide cleanly from 0%
+                btn.classList.add('active');
+            }
             btn.setAttribute('aria-selected', active ? 'true' : 'false');
         });
 
@@ -123,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         flipTimer = setInterval(() => {
             renderHeroFrame((currentFrame + 1) % heroFrames.length, true);
-        }, 3000);
+        }, 5000);
     }
 
     timelineBtns.forEach(btn => {

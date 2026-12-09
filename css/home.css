@@ -425,20 +425,30 @@
   white-space: nowrap;
 }
 
+.timeline-frame.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: rgba(16, 185, 129, 0.18);
+}
+
 .timeline-frame.active::after {
   content: '';
   position: absolute;
   left: 0;
   bottom: 0;
-  height: 2.5px;
+  height: 3px;
   width: 100%;
-  background: #10b981;
+  background: linear-gradient(90deg, #059669 0%, #10b981 65%, #34d399 100%);
   transform-origin: left center;
-  animation: frameProgress 2.8s linear infinite;
+  animation: frameProgress 5s linear forwards;
 }
 
 .hero-flipbook-card.paused .timeline-frame.active::after {
-  animation: none;
+  animation-play-state: paused;
 }
 
 @keyframes frameProgress {
@@ -1154,8 +1164,7 @@
   .pulse-dot,
   .orbit-ring-outer,
   .orbit-chip,
-  .led-glow-pulse,
-  .timeline-frame.active::after {
+  .led-glow-pulse {
     animation: none;
   }
 }
