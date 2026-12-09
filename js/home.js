@@ -121,10 +121,9 @@ document.addEventListener('DOMContentLoaded', () => {
             clearInterval(flipTimer);
             flipTimer = null;
         }
-        if (prefersReducedMotion) return;
         flipTimer = setInterval(() => {
             renderHeroFrame((currentFrame + 1) % heroFrames.length, true);
-        }, 2800);
+        }, 3000);
     }
 
     timelineBtns.forEach(btn => {

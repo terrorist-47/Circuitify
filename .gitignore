@@ -17,6 +17,7 @@ node_modules/
 *.log
 npm-debug.log*
 commands.txt
+docs/
 .DS_Store
 Thumbs.db
 .vscode/
